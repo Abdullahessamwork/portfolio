@@ -1607,8 +1607,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     animation: hero-line-in 650ms var(--curve) 290ms both;
   }
 }
-.deck-preview-link{display:block}
-.deck-preview-link img{display:block;width:100%;height:auto}
+.deck-page{margin:0}
+.deck-page img{display:block;width:100%;height:auto;background:var(--soft,var(--panel))}
 </style>
 </head>
 <body>
@@ -1775,7 +1775,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <section id="case-pdf" class="case-section" aria-labelledby="case-pdf-title" hidden="">
         <div class="case-heading-row">
           <h2 class="heading-3" id="case-pdf-title">Project PDF</h2>
-          <a class="button button-md" id="case-download" hidden="" aria-hidden="true" style="display: none;">Download PDF</a>
+          
         </div>
         <div id="project-pdf-scroll" class="project-pdf-scroll"></div>
       </section>
@@ -5246,40 +5246,38 @@ for (const [index,tab] of caseTabs.entries()) {
 
 let caseGallery = [];
 
-function deckPreviewPath(pdfPath) {
-  return pdfPath.replace(/^pdfs\//, "previews/").replace(/\.pdf$/i, ".webp");
+const DECK_PAGES = {"pdfs/matrouh-oasis.pdf":{"count":31,"w":2000,"h":1125},"pdfs/360-cafe.pdf":{"count":8,"w":2000,"h":1250},"pdfs/san-stefano-apartment.pdf":{"count":21,"w":2000,"h":1125},"pdfs/high-school.pdf":{"count":11,"w":2000,"h":1125},"pdfs/bluview-resort.pdf":{"count":20,"w":2000,"h":1126},"pdfs/pocket-art-space.pdf":{"count":11,"w":2000,"h":1126},"pdfs/rialto-hotel.pdf":{"count":21,"w":2000,"h":1126},"pdfs/fish-market.pdf":{"count":12,"w":2000,"h":1126},"pdfs/alex-edutainment-hub.pdf":{"count":13,"w":2000,"h":1126},"pdfs/ai-office-building.pdf":{"count":16,"w":2000,"h":1126},"pdfs/rest-house-zell-am-see.pdf":{"count":10,"w":2000,"h":1340},"pdfs/al-shaya-drive-thru-facade.pdf":{"count":12,"w":2000,"h":1125},"pdfs/pavilion.pdf":{"count":14,"w":2000,"h":1125},"pdfs/alex-cube-student-residence.pdf":{"count":14,"w":2000,"h":1125},"pdfs/villa-bode.pdf":{"count":14,"w":2000,"h":1125},"pdfs/mr-majed-facade-landscape.pdf":{"count":3,"w":2000,"h":1389},"pdfs/chalet-saudi-arabia.pdf":{"count":12,"w":2000,"h":1125},"pdfs/specialty-coffee-shop.pdf":{"count":14,"w":2000,"h":1125},"pdfs/gleem-bay-shade-structure.pdf":{"count":15,"w":2000,"h":1125},"pdfs/facade-colour-scheme.pdf":{"count":10,"w":2000,"h":1125}};
+
+function deckPageBase(pdfPath) {
+  return pdfPath.replace(/^pdfs\//, "pages/").replace(/\.pdf$/i, "");
 }
 
-function renderDeckPreview(project, title) {
+function renderDeckPages(project, title) {
   const container = find("#project-pdf-scroll");
   container.removeAttribute("data-pdf-state");
-  if (!project.pdf) {
+  const pages = DECK_PAGES[project.pdf];
+  if (!project.pdf || !pages) {
     container.replaceChildren();
     return;
   }
-  const figure = element("figure", "project-pdf-sheet");
-  const visual = element("div", "project-pdf-sheet-visual project-pdf-rendered");
-  const open = element("a", "deck-preview-link");
-  open.href = project.pdf;
-  open.target = "_blank";
-  open.rel = "noopener";
-  open.setAttribute("aria-label", "Open the " + title + " deck as a PDF in a new tab");
-  const image = element("img");
-  image.src = deckPreviewPath(project.pdf);
-  image.alt = title + " deck, first page";
-  image.decoding = "async";
-  open.append(image);
-  visual.append(open);
-  figure.append(visual);
-  const bar = element("figcaption", "project-pdf-sheet-caption caption-4");
-  bar.append(element("span", "", "First page of the deck"));
-  const deck = element("a", "button button-md", "Open the deck (PDF)");
-  deck.href = project.pdf;
-  deck.target = "_blank";
-  deck.rel = "noopener";
-  bar.append(deck);
-  figure.append(bar);
-  container.replaceChildren(figure);
+  const base = deckPageBase(project.pdf);
+  const width = pages.w || 2000;
+  const height = pages.h || 1125;
+  const stack = [];
+  for (let index = 1; index <= pages.count; index += 1) {
+    const figure = element("figure", "deck-page");
+    const image = element("img");
+    image.src = base + "/" + String(index).padStart(2, "0") + ".webp";
+    image.alt = title + " deck, page " + index + " of " + pages.count;
+    image.width = width;
+    image.height = height;
+    image.decoding = "async";
+    if (index <= 2) image.fetchPriority = "high";
+    else image.loading = "lazy";
+    figure.append(image);
+    stack.push(figure);
+  }
+  container.replaceChildren(...stack);
 }
 
 function showCase(project) {
@@ -5344,7 +5342,7 @@ function showCase(project) {
   find("#case-cover-view").textContent = caseGallery.length > 1 ? "Open gallery" : "View image";
   find("#case-jump-pdf").hidden = !project.pdf;
   projectPdfScroll.close();
-  renderDeckPreview(project, title);
+  renderDeckPages(project, title);
   photoObserver?.disconnect();
   if (!reduceMotion.matches && "IntersectionObserver" in window) {
     photoObserver = new IntersectionObserver((entries, observer) => {
