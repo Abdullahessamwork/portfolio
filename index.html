@@ -5515,11 +5515,23 @@ if (!reduceMotion.matches && "IntersectionObserver" in window) {
       item.target.classList.remove("pending");
       observer.unobserve(item.target);
     }
-  }, { threshold: .08 });
+  }, { threshold: 0, rootMargin: "0px 0px -10%" });
   for (const section of all(".reveal")) {
     if (section.getBoundingClientRect().top > innerHeight) section.classList.add("pending");
     sections.observe(section);
   }
+  // Safety net: a tall section can never satisfy an area threshold, so reveal anything
+  // that is in view on scroll or resize, and clear whatever is left after a few seconds.
+  const sweepPending = () => {
+    for (const section of all(".reveal.pending")) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < innerHeight && rect.bottom > 0) section.classList.remove("pending");
+    }
+  };
+  addEventListener("scroll", sweepPending, { passive: true });
+  addEventListener("resize", sweepPending);
+  setTimeout(sweepPending, 2000);
+  setTimeout(() => { for (const section of all(".reveal.pending")) section.classList.remove("pending"); }, 8000);
   const tagline = find("#tagline");
   const words = [];
   for (const line of all(":scope > span", tagline)) {
