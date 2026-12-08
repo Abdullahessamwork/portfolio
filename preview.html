@@ -5822,7 +5822,7 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   var root = document.documentElement;
   var state = {open:false, closing:false, project:null, index:0, count:0, ratio:1.7778,
-    trigger:null, scrollY:0, savedOverflow:"", savedAria:[], zoom:null, dragging:null, wheelAcc:0, wheelLock:false};
+    trigger:null, scrollY:0, savedOverflow:"", savedGutter:"", savedAria:[], zoom:null, dragging:null, wheelAcc:0, wheelLock:false};
   var el = {};
   var built = false;
 
@@ -6033,7 +6033,7 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
 
   function shotTransform(rect, expanded){
     if (!expanded) return "translate3d(" + rect.left + "px," + rect.top + "px,0) scale(1)";
-    var vw = window.innerWidth, vh = window.innerHeight;
+    var vw = root.clientWidth, vh = root.clientHeight;
     var scale = Math.max(vw / rect.width, vh / rect.height);
     var x = (vw - rect.width * scale) / 2;
     var y = (vh - rect.height * scale) / 2;
@@ -6056,7 +6056,9 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
 
   function lockScroll(){
     state.savedOverflow = root.style.overflow;
+    state.savedGutter = root.style.scrollbarGutter;
     state.scrollY = window.scrollY || window.pageYOffset || 0;
+    root.style.scrollbarGutter = "stable";
     root.style.overflow = "hidden";
     state.savedAria = [];
     ["#main", "#header"].forEach(function(sel){
@@ -6069,6 +6071,7 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
 
   function unlockScroll(){
     root.style.overflow = state.savedOverflow || "";
+    root.style.scrollbarGutter = state.savedGutter || "";
     state.savedAria.forEach(function(pair){
       if (pair[1] === null) pair[0].removeAttribute("aria-hidden");
       else pair[0].setAttribute("aria-hidden", pair[1]);
@@ -6081,18 +6084,18 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
     if (state.open || state.closing) return;
     var project = projectFor(button);
     if (!project) return;
+    if (!built) build();
+    lockScroll();
     var rect = (function(){
       var img = button.querySelector("img") || button;
       var r = img.getBoundingClientRect();
       return r.width && r.height ? r : null;
     })();
-    if (!rect) return;
-    if (!built) build();
+    if (!rect) { unlockScroll(); return; }
     state.open = true;
     state.closing = false;
     state.project = project;
     state.trigger = button;
-    lockScroll();
     fill(project);
     buildDeck(project);
     el.panel.hidden = false;
