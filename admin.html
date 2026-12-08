@@ -229,7 +229,7 @@ header{position:sticky;top:0;z-index:5;display:grid;justify-items:center;padding
 .project-image-button:focus-visible{outline-offset:-4px}
 .project-image-button img{transition:transform 700ms var(--curve)}
 .project-image-button:is(:hover,:focus-visible) img{transform:scale(1.045)}
-.project figcaption{display:grid;gap:4px;padding-block:12px;overflow-wrap:anywhere}
+.project figcaption{display:grid;gap:6px;padding-block:12px;overflow-wrap:anywhere}
 .project figcaption p{white-space:pre-line}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:64px}
 .stack{display:grid;gap:16px;align-content:start}
@@ -320,29 +320,29 @@ footer{padding-block:24px}
 }
 .frame-empty .project-image-button{z-index:1}
 .editor-import{border:1px solid var(--line);border-radius:8px;padding:16px}
-.project-cover-title{
+.project-cover-arrow{
   position:absolute;
-  inset:auto 0 0;
+  inset:auto 12px 12px auto;
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  gap:12px;
-  align-items:center;
-  border-top:1px solid rgb(255 255 255 / 45%);
-  padding:16px 24px;
-  background:rgb(24 24 24 / 90%);
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:rgb(24 24 24 / 70%);
   color:#f5f2eb;
-  text-align:start;
-  text-wrap:balance;
-  letter-spacing:-.045em;
-  overflow-wrap:anywhere;
+  transition:transform 500ms var(--curve),background-color 300ms var(--curve);
 }
-.project-cover-title svg{
-  transition:transform 500ms var(--curve);
-}
-.project-image-button:is(:hover,:focus-visible) .project-cover-title svg{
+.project-image-button:is(:hover,:focus-visible) .project-cover-arrow{
   transform:translate(2px,-2px);
+  background:rgb(24 24 24 / 88%);
 }
-.frame-empty .project-cover-title{z-index:1;background:#272727}
+.project-name{
+  font-size:1.0625rem;
+  line-height:1.35;
+  font-weight:500;
+  letter-spacing:-.01em;
+}
+.project-blurb{color:var(--mute);text-wrap:pretty}
 .project-title-accessible{
   position:absolute;
   width:1px;height:1px;
@@ -454,8 +454,6 @@ footer{padding-block:24px}
 .gallery-editor-row .actions{gap:8px}
 .gallery-editor-row .button:disabled{opacity:.55;cursor:default;transform:none}
 @media(max-width:680px){
-  .project-cover-title{padding:12px 16px}
-  .project-cover-title.heading-3{font-size:1.5rem;line-height:2rem}
   .case-intro{padding-block:40px 24px}
   .case-bar-inner{gap:4px}
   .case-bar .button{font-size:.875rem}
@@ -553,7 +551,6 @@ footer{padding-block:24px}
 }
 .work-carousel .project .frame{aspect-ratio:4/3}
 .work-carousel .project-image-button:focus-visible{outline-offset:-4px}
-.work-carousel .project-cover-title{font-size:1.875rem;line-height:2.25rem}
 .case-project-tags{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:8px}
 .case-skills,.case-software{display:grid;gap:8px;min-width:0;max-width:100%}
 .case-software .case-skills-list li{background:transparent}
@@ -593,7 +590,6 @@ footer{padding-block:24px}
   .work-category-header{align-items:center;margin-bottom:16px;gap:8px}
   .work-category-header h3{font-size:1.5rem;line-height:2rem}
   .work-carousel{grid-auto-columns:84%;gap:16px}
-  .work-carousel .project-cover-title{font-size:1.25rem;line-height:1.75rem}
   .project-visual-open{inset:8px 8px auto auto}
 }
 
@@ -975,8 +971,7 @@ html:has(.project-view-modes[open]){overflow:hidden}
   height:100%;
 }
 .work-showcase .project figcaption{padding-block:16px;border-top:1px solid var(--line)}
-.project-location{color:var(--mute)}
-.work-showcase .work-carousel .project-cover-title{padding:16px 24px}
+.project-location{color:var(--mute);font-size:.75rem;line-height:1.05rem;margin-top:2px}
 .work-showcase .project:not(.has-project-meta)>figure{grid-template-columns:minmax(0,1fr)}
 .work-showcase .project:not(.has-project-meta) .frame{grid-column:1}
 .work-showcase .project:not(.has-project-meta) figcaption{display:none}
@@ -1016,7 +1011,6 @@ html:has(.project-view-modes[open]){overflow:hidden}
   .work-showcase .project>figure,.work-showcase .project:nth-child(even)>figure{grid-template-columns:minmax(0,1fr);gap:0}
   .work-showcase .project:nth-child(even) .frame,.work-showcase .project:nth-child(even) figcaption{grid-column:auto;grid-row:auto}
   .work-showcase .project figcaption{padding-block:8px}
-  .work-showcase .work-carousel .project-cover-title{padding:12px 16px}
   .case-media,.case-media .project-photo-list{gap:24px}
   .case-neighbors{grid-template-columns:minmax(0,1fr);gap:12px}
 }
@@ -4629,6 +4623,46 @@ function renderWorkGallery(projects) {
   renderWorkControls(sections);
 }
 
+const BLURB_MAX = 180;
+const BLURB_SENTENCE_MAX = 210;
+const BLURB_ABBREVIATIONS = /^(?:Mr|Mrs|Ms|Dr|Prof|St|No|vs|etc|Fig|Vol|approx|Jr|Sr|e\.g|i\.e)$/i;
+
+function splitSentences(text) {
+  const sentences = [];
+  let start = 0;
+  const re = /[.!?]+["'\u201d\u2019)]*\s+/g;
+  let match;
+  while ((match = re.exec(text))) {
+    const trimmed = match[0].trimEnd();
+    const end = match.index + trimmed.length;
+    const before = text.slice(start, match.index);
+    const lastWord = (before.match(/[^\s]+$/) || [""])[0].replace(/[.!?]+$/, "");
+    const next = text.charAt(end + (match[0].length - trimmed.length));
+    if (!/[A-Z0-9"\u201c\u2018(]/.test(next) || BLURB_ABBREVIATIONS.test(lastWord)) continue;
+    sentences.push(text.slice(start, end).trim());
+    start = end + (match[0].length - trimmed.length);
+  }
+  const rest = text.slice(start).trim();
+  if (rest) sentences.push(rest);
+  return sentences.length ? sentences : [text];
+}
+
+function projectBlurb(description) {
+  const text = String(description || "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  const sentences = splitSentences(text);
+  let blurb = sentences[0];
+  if (sentences.length > 1 && (blurb + " " + sentences[1]).length <= BLURB_MAX) {
+    blurb = blurb + " " + sentences[1];
+  }
+  if (blurb.length > BLURB_SENTENCE_MAX) {
+    const cut = blurb.slice(0, BLURB_MAX);
+    const space = cut.lastIndexOf(" ");
+    blurb = (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.\u2013\u2014-]+$/, "") + "\u2026";
+  }
+  return blurb;
+}
+
 function makeProject(project, index) {
   const article = element("article", "project");
   const figure = element("figure", "project-figure");
@@ -4652,23 +4686,21 @@ function makeProject(project, index) {
     } else {
       frame.classList.add("frame-empty");
     }
-    const coverTitle = element("span", "project-cover-title heading-3");
-    const coverName = element("span", "", title);
-    coverName.dir = "auto";
-    coverTitle.append(coverName);
-    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    arrow.setAttribute("width", "24");
-    arrow.setAttribute("height", "24");
-    arrow.setAttribute("viewBox", "0 0 24 24");
-    arrow.setAttribute("fill", "none");
-    arrow.setAttribute("stroke", "currentColor");
-    arrow.setAttribute("stroke-width", "1.5");
-    arrow.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS(arrow.namespaceURI, "path");
-    path.setAttribute("d", "M5 19 19 5M7 5h12v12");
-    arrow.append(path);
-    coverTitle.append(arrow);
-    button.append(coverTitle);
+    if (cover) {
+      const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      arrow.setAttribute("class", "project-cover-arrow");
+      arrow.setAttribute("width", "20");
+      arrow.setAttribute("height", "20");
+      arrow.setAttribute("viewBox", "0 0 24 24");
+      arrow.setAttribute("fill", "none");
+      arrow.setAttribute("stroke", "currentColor");
+      arrow.setAttribute("stroke-width", "1.5");
+      arrow.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(arrow.namespaceURI, "path");
+      path.setAttribute("d", "M5 19 19 5M7 5h12v12");
+      arrow.append(path);
+      button.append(arrow);
+    }
     button.addEventListener("click", () => openProject(cvLinks.projectHash(project,index), button));
     frame.append(button);
   } else {
@@ -4677,14 +4709,16 @@ function makeProject(project, index) {
   }
   const caption = element("figcaption");
   if (project.category) caption.append(element("p", "caption-4 kicker", project.category));
+  const name = element("h3", hasProjectContent(project) ? "project-name" : "heading-6", title);
+  name.dir = "auto";
+  caption.append(name);
+  if (project.description || ownerMode) {
+    caption.append(element("p", "body-6 project-blurb", projectBlurb(project.description) || placeholder("project_description")));
+  }
   if (location) {
     const place = element("p", "body-6 project-location", location);
     place.dir = "auto";
     caption.append(place);
-  }
-  caption.append(element("h3", hasProjectContent(project) ? "project-title-accessible" : "heading-6", title));
-  if (project.description || ownerMode) {
-    caption.append(element("p", "body-6", project.description || placeholder("project_description")));
   }
   figure.append(frame, caption);
   article.append(figure);
