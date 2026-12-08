@@ -5767,12 +5767,12 @@ border-top:1px solid var(--pv-hair);font-size:12.5px;line-height:1.4}
 #pv .pv-facts dt{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--pv-dim);padding-top:3px}
 #pv .pv-facts dd{margin:0;color:rgba(247,243,234,.9)}
 #pv .pv-deck{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
-#pv .pv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+#pv .pv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #pv .pv-stage.pv-grabbing{cursor:grabbing}
 #pv .pv-track{display:flex;height:100%;transition:transform 380ms var(--pv-curve);will-change:transform}
 #pv .pv-slide{flex:0 0 100%;height:100%;display:grid;place-items:center}
 #pv .pv-frame{width:var(--pv-fw);height:var(--pv-fh);position:relative}
-#pv .pv-frame img{display:block;width:100%;height:100%;object-fit:contain;background:rgba(247,243,234,.06);
+#pv .pv-frame img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;background:rgba(247,243,234,.06);
 box-shadow:0 24px 70px rgba(0,0,0,.5)}
 #pv .pv-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;padding:0;
 display:grid;place-items:center;border-radius:999px;border:1px solid rgba(247,243,234,.32);
@@ -5937,7 +5937,7 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
         var one = document.createElement("div"); one.className = "pv-slide";
         var frameOne = document.createElement("div"); frameOne.className = "pv-frame";
         var coverImg = document.createElement("img");
-        coverImg.src = cover; coverImg.alt = p.alt || p.title || "Project cover";
+        coverImg.src = cover; coverImg.alt = p.alt || p.title || "Project cover"; coverImg.draggable = false;
         coverImg.width = 1600; coverImg.height = 1200;
         frameOne.appendChild(coverImg); one.appendChild(frameOne); frag.appendChild(one);
       } else {
@@ -5954,6 +5954,7 @@ transition:background-color 140ms ease-out,color 140ms ease-out,opacity 140ms ea
         image.alt = (p.title || "Project") + " deck, page " + i + " of " + state.count;
         image.width = deck.w; image.height = deck.h;
         image.decoding = "async";
+        image.draggable = false;
         image.dataset.src = base + "/" + String(i).padStart(2, "0") + ".webp";
         frame.appendChild(image); slide.appendChild(frame); frag.appendChild(slide);
       }
