@@ -1021,14 +1021,14 @@ html:has(.project-view-modes[open]){overflow:hidden}
   width:100%;
   height:100%;
 }
-/* cover cards: image keeps its own ratio at the full column width, caption pinned to the card bottom */
+/* cover cards: image keeps its own ratio at the full column width, caption sits right under it, cards top-aligned */
+.work-carousel{align-items:start}
 .work-carousel .project{display:flex;flex-direction:column}
-.work-carousel .project>figure{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0}
+.work-carousel .project>figure{display:flex;flex-direction:column;margin:0}
 .work-carousel .project .frame{aspect-ratio:auto;display:block;flex:none}
 .work-carousel .project .frame.frame-empty{aspect-ratio:4/3;display:grid}
 .work-carousel .project .frame>.project-image-button{position:static;width:100%;height:auto;display:block}
 .work-carousel .project .frame img{width:100%;height:auto;object-fit:contain;display:block}
-.work-carousel .project figcaption{margin-top:auto}
 /* project showcase keeps its two-column layout */
 .work-showcase .work-carousel .project>figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25%);gap:24px;align-items:end}
 .work-showcase .work-carousel .project .frame img{width:100%;height:100%;object-fit:cover}
