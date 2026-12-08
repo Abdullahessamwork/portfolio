@@ -1646,8 +1646,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .work-category[data-work-filter="visualizing"] .project:not([data-work-filter~="visualizing"]),
 .work-category[data-work-filter="bim"] .project:not([data-work-filter~="bim"]){display:none}
 @media(max-width:680px){
-  .work-filters{gap:6px}
-  .work-filters button{padding:5px 10px;font-size:.75rem}
+  .nav{background:var(--paper)}
+  .work-category-header{flex-wrap:nowrap;align-items:center;gap:10px}
+  .work-category-header h3{font-size:1.375rem;line-height:1.75rem;white-space:nowrap;overflow-wrap:normal;flex:none}
+  .work-filters{gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-block:2px}
+  .work-filters::-webkit-scrollbar{display:none}
+  .work-filters button{padding:5px 10px;font-size:.75rem;flex:none}
 }
 
 </style>
@@ -4224,8 +4228,13 @@ function makeWorkFilters(projects, section) {
         requestAnimationFrame(() => track.dispatchEvent(new Event("scroll")));
       }
       section.dispatchEvent(new Event("worklayoutchange"));
+      const row = button.parentElement;
+      if (row && row.scrollWidth > row.clientWidth + 2) {
+        row.scrollTo({left: Math.max(0, button.offsetLeft - 12), behavior: reduceMotion.matches ? "instant" : "smooth"});
+      }
       const heading = section.querySelector(".heading-3");
       if (heading) {
+        heading.textContent = value === "all" ? (heading.dataset.defaultLabel || heading.textContent) : filter.label;
         const rect = heading.getBoundingClientRect();
         if (rect.top < 0 || rect.top > innerHeight * 0.5) {
           heading.scrollIntoView({block:"start", behavior:reduceMotion.matches ? "instant" : "smooth"});
@@ -4243,6 +4252,7 @@ function makeWorkCategory(name, projects, index) {
   const header = element("div", "work-category-header");
   const heading = element("h3", "heading-3", name);
   heading.dir = "auto";
+  heading.dataset.defaultLabel = name;
   heading.id = "work-category-title-" + (index + 1);
   section.setAttribute("aria-labelledby", heading.id);
   header.append(heading);
