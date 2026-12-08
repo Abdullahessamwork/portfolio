@@ -988,18 +988,51 @@ html:has(.project-view-modes[open]){overflow:hidden}
 .work-showcase .project:nth-child(even) .frame{grid-column:2;grid-row:1}
 .work-showcase .project:nth-child(even) figcaption{grid-column:1;grid-row:1}
 .work-showcase .work-carousel .project .frame{aspect-ratio:16/9}
-.work-carousel .project .frame:has(img[src$="/facade-colour-scheme.webp"]){aspect-ratio:1130/998}
-.work-carousel .project .frame:has(img[src$="/facade-colour-scheme.webp"]) img{object-fit:contain}
-.work-carousel .project .frame:has(img[src$="/outdoor-pool-and-cafeteria-rialto-hotel.webp"]){aspect-ratio:1800/1629}
-.work-carousel .project .frame:has(img[src$="/outdoor-pool-and-cafeteria-rialto-hotel.webp"]) img{object-fit:contain}
-.work-carousel .project .frame:has(img[src$="/workers-housing-complex.webp"]){aspect-ratio:1800/797}
-.work-carousel .project .frame:has(img[src$="/workers-housing-complex.webp"]) img{object-fit:contain}
+/* per-card cover ratios (project showcase layout only) */
+.work-showcase .work-carousel .project .frame:has(img[src$="/pavilion.webp"]){aspect-ratio:1649/954}
+.work-showcase .work-carousel .project .frame:has(img[src$="/pavilion.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/bluview-resort.webp"]){aspect-ratio:1900/705}
+.work-showcase .work-carousel .project .frame:has(img[src$="/bluview-resort.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/high-school.webp"]){aspect-ratio:1823/707}
+.work-showcase .work-carousel .project .frame:has(img[src$="/high-school.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/alex-cube-student-residence.webp"]){aspect-ratio:1510/1042}
+.work-showcase .work-carousel .project .frame:has(img[src$="/alex-cube-student-residence.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/kuwait-mosque.webp"]){aspect-ratio:1800/1199}
+.work-showcase .work-carousel .project .frame:has(img[src$="/kuwait-mosque.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/rest-house-zell-am-see.webp"]){aspect-ratio:1539/1022}
+.work-showcase .work-carousel .project .frame:has(img[src$="/rest-house-zell-am-see.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/visualizing-and-furnishing.webp"]){aspect-ratio:1800/1110}
+.work-showcase .work-carousel .project .frame:has(img[src$="/visualizing-and-furnishing.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/ai-office-building.webp"]){aspect-ratio:1614/975}
+.work-showcase .work-carousel .project .frame:has(img[src$="/ai-office-building.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/alex-edutainment-hub.webp"]){aspect-ratio:1900/1025}
+.work-showcase .work-carousel .project .frame:has(img[src$="/alex-edutainment-hub.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/pergola-with-swimming-pool.webp"]){aspect-ratio:1800/1056}
+.work-showcase .work-carousel .project .frame:has(img[src$="/pergola-with-swimming-pool.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/facade-colour-scheme.webp"]){aspect-ratio:1130/998}
+.work-showcase .work-carousel .project .frame:has(img[src$="/facade-colour-scheme.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/outdoor-pool-and-cafeteria-rialto-hotel.webp"]){aspect-ratio:1800/1629}
+.work-showcase .work-carousel .project .frame:has(img[src$="/outdoor-pool-and-cafeteria-rialto-hotel.webp"]) img{object-fit:contain}
+.work-showcase .work-carousel .project .frame:has(img[src$="/workers-housing-complex.webp"]){aspect-ratio:1800/797}
+.work-showcase .work-carousel .project .frame:has(img[src$="/workers-housing-complex.webp"]) img{object-fit:contain}
 .work-carousel .project .frame>.project-image-button{
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
 }
+/* cover cards: image keeps its own ratio at the full column width, caption pinned to the card bottom */
+.work-carousel .project{display:flex;flex-direction:column}
+.work-carousel .project>figure{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0}
+.work-carousel .project .frame{aspect-ratio:auto;display:block;flex:none}
+.work-carousel .project .frame.frame-empty{aspect-ratio:4/3;display:grid}
+.work-carousel .project .frame>.project-image-button{position:static;width:100%;height:auto;display:block}
+.work-carousel .project .frame img{width:100%;height:auto;object-fit:contain;display:block}
+.work-carousel .project figcaption{margin-top:auto}
+/* project showcase keeps its two-column layout */
+.work-showcase .work-carousel .project>figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25%);gap:24px;align-items:end}
+.work-showcase .work-carousel .project .frame img{width:100%;height:100%;object-fit:cover}
+.work-showcase .work-carousel .project figcaption{margin-top:0}
 .work-showcase .project figcaption{padding-block:16px;border-top:1px solid var(--line)}
 .project-location{color:var(--mute);font-size:.75rem;line-height:1.05rem;margin-top:2px}
 .work-showcase .project:not(.has-project-meta)>figure{grid-template-columns:minmax(0,1fr)}
