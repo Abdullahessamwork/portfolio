@@ -2024,7 +2024,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <fieldset id="editor-section-categories">
   <legend class="heading-6"><span class="editor-step">5</span> Project categories</legend>
-  <p class="body-6">The sections your projects are grouped into on the work page. Each project is put in one of these in the Projects section below.</p>
+  <p class="body-6">The sections your projects are grouped into on the work page. Drag the handle or use the arrows to change the order: the category at the top here is the first one on the site, the one below it comes second. Each category shows the projects that sit under it, in the order they will appear there.</p>
   <div id="work-category-fields" class="stack"></div>
 </fieldset>
 
@@ -8082,6 +8082,354 @@ function exportHTML(data, editable) {
   }
 })();
 
+</script>
+<style class="owner" id="editor-upload-status-styles">
+/* Upload status: a red dot on a field with nothing in it, a green dot on a field
+   that holds a file, and a short summary on each collapsed project card. */
+.editor .upload-dot{
+  display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;
+  margin-inline-end:7px;vertical-align:1px;background:#b23b2e;
+}
+.editor .upload-dot[data-filled="true"]{background:#5f8a52}
+.field-name{display:inline-flex;align-items:center;min-width:0}
+
+.project-card-head{
+  display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:flex-start;
+  min-width:0;
+}
+.project-card-summary{
+  display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;
+  min-width:0;font-size:.875rem;line-height:1.35;color:var(--mute);
+}
+.project-card-summary .summary-item{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.project-card-summary .upload-dot{margin-inline-end:0}
+
+.category-projects{
+  flex:1 1 100%;margin:0;padding:2px 0 0;min-width:0;
+  font-size:.875rem;line-height:1.4;color:var(--mute);overflow-wrap:anywhere;
+}
+.category-projects.is-empty{color:var(--mute);opacity:.75}
+.category-unassigned{
+  margin:0;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;
+  font-size:.875rem;line-height:1.4;color:var(--mute);overflow-wrap:anywhere;
+}
+</style>
+<script class="owner" id="editor-upload-status-script">
+/* Reads the editor as it stands and marks every field that can hold a file:
+   red when it is empty, green when it holds something. Also lists each
+   category's projects under it, and summarises every project card. */
+(function () {
+  "use strict";
+  if (document.documentElement.dataset.editor !== "true") return;
+
+  var form = document.getElementById("editor-form");
+  var categoryFields = document.getElementById("work-category-fields");
+  var projectFields = document.getElementById("project-fields");
+  if (!form || !categoryFields || !projectFields) return;
+
+  var signature = "";
+  var scheduled = false;
+  var ownClasses = ["category-projects", "category-unassigned", "project-card-summary", "upload-dot", "project-card-head"];
+
+  function isOwn(node) {
+    if (!node || node.nodeType !== 1 || !node.closest) return false;
+    for (var i = 0; i < ownClasses.length; i += 1) {
+      if (node.closest("." + ownClasses[i])) return true;
+    }
+    return false;
+  }
+
+  function projectCards() {
+    return Array.prototype.filter.call(projectFields.children, function (node) {
+      return node.tagName === "FIELDSET";
+    });
+  }
+
+  /* A file field holds something when the visitor can still see the saved value
+     (the "Remove current file" control stays visible only while one exists), or
+     when a file has just been picked. A gallery also counts its saved photos. */
+  function uploadState(input) {
+    var gallery = input.closest(".gallery-editor");
+    if (gallery) {
+      var list = gallery.querySelector(".gallery-editor-list");
+      var saved = list ? list.children.length : 0;
+      var picked = input.files ? input.files.length : 0;
+      return {filled: saved + picked > 0, count: saved + picked};
+    }
+    if (input.files && input.files.length) return {filled: true, count: 1};
+    var node = input.closest("label");
+    node = node ? node.nextElementSibling : null;
+    while (node && !(node.tagName === "BUTTON" && node.classList.contains("remove"))) {
+      node = node.nextElementSibling;
+    }
+    var filled = Boolean(node && !node.hidden);
+    return {filled: filled, count: filled ? 1 : 0};
+  }
+
+  function fieldName(label) {
+    var name = label.querySelector(".field-name");
+    if (!name) {
+      var text = null;
+      for (var node = label.firstChild; node; node = node.nextSibling) {
+        if (node.nodeType === 3 && node.nodeValue.trim()) { text = node; break; }
+      }
+      if (text) {
+        name = document.createElement("span");
+        name.className = "field-name";
+        label.insertBefore(name, text);
+        name.appendChild(text);
+      }
+    }
+    return name;
+  }
+
+  function labelFor(input) {
+    var label = input.closest("label");
+    if (!label) return "";
+    var name = fieldName(label);
+    return (name ? name.textContent : label.textContent).trim();
+  }
+
+  function cardTitle(card) {
+    var input = card.querySelector('input[name="title"]');
+    var value = input && input.value ? input.value.trim() : "";
+    return value || "Untitled project";
+  }
+
+  function cardCategory(card) {
+    var select = card.querySelector('select[name="workCategory"]');
+    if (!select || !select.value) return "";
+    var option = select.selectedOptions && select.selectedOptions[0];
+    return option ? option.textContent.trim() : "";
+  }
+
+  function cardState(card) {
+    var cover = card.querySelector('input[type="file"][name="image"]');
+    var pdf = card.querySelector('input[type="file"][name="projectPdf"]');
+    var gallery = card.querySelector('.gallery-editor input[type="file"]');
+    var coverState = cover ? uploadState(cover) : {filled: false, count: 0};
+    var pdfState = pdf ? uploadState(pdf) : {filled: false, count: 0};
+    var galleryState = gallery ? uploadState(gallery) : {filled: false, count: 0};
+    return {
+      cover: coverState.filled,
+      gallery: galleryState.count,
+      images: (coverState.filled ? 1 : 0) + galleryState.count,
+      pdf: pdfState.filled
+    };
+  }
+
+  function collect() {
+    var state = {fields: [], cards: [], categories: [], unassigned: []};
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="file"]'), function (input, index) {
+      var upload = uploadState(input);
+      var label = input.closest("label");
+      var marked = Boolean(label && label.querySelector(".field-name .upload-dot"));
+      state.fields.push({index: index, name: labelFor(input), filled: upload.filled, marked: marked});
+    });
+    var cards = projectCards();
+    cards.forEach(function (card, index) {
+      var summary = cardState(card);
+      var head = card.querySelector(".project-card-head");
+      var line = card.querySelector(".project-card-summary");
+      state.cards.push({
+        index: index,
+        title: cardTitle(card),
+        cover: summary.cover,
+        gallery: summary.gallery,
+        images: summary.images,
+        pdf: summary.pdf,
+        placed: Boolean(head && head.parentNode === card && line && line.parentNode === head)
+      });
+    });
+    var rows = categoryFields.querySelectorAll(".work-category-row");
+    var names = Array.prototype.map.call(rows, function (row) {
+      var input = row.querySelector('input[type="text"]');
+      return input ? input.value.trim() : "";
+    });
+    var titles = cards.map(function (card) {
+      return {title: cardTitle(card), category: cardCategory(card).toLocaleLowerCase()};
+    });
+    var claimed = {};
+    rows.forEach(function (row, index) {
+      var key = names[index].toLocaleLowerCase();
+      var under = [];
+      if (key) {
+        titles.forEach(function (item) {
+          if (item.category === key) { under.push(item.title); }
+        });
+      }
+      under.forEach(function () { claimed[key] = true; });
+      state.categories.push({index: index, name: names[index], projects: under});
+    });
+    titles.forEach(function (item) {
+      var key = item.category;
+      var known = key && names.some(function (name) { return name.toLocaleLowerCase() === key; });
+      if (!known) state.unassigned.push(item.title);
+    });
+    /* The portfolio PDF is built from the project decks, so its dot says whether
+       there is anything to put in it. */
+    var decks = state.cards.filter(function (card) { return card.pdf; }).length;
+    var legend = document.querySelector("#portfolio-pdf-fields legend");
+    state.portfolio = {
+      count: decks,
+      filled: decks > 0,
+      marked: Boolean(legend && legend.querySelector(".field-name .upload-dot"))
+    };
+    return state;
+  }
+
+  function dot(filled, label) {
+    var span = document.createElement("span");
+    span.className = "upload-dot";
+    span.dataset.filled = filled ? "true" : "false";
+    span.setAttribute("role", "img");
+    span.setAttribute("aria-label", label + (filled ? ": file added" : ": empty"));
+    span.title = label + (filled ? ": file added" : ": empty");
+    return span;
+  }
+
+  function summaryItem(filled, text, label) {
+    var item = document.createElement("span");
+    item.className = "summary-item";
+    item.append(dot(filled, label), document.createTextNode(text));
+    return item;
+  }
+
+  function render(state) {
+    /* Field dots. */
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="file"]'), function (input, index) {
+      var info = state.fields[index];
+      if (!info) return;
+      var label = input.closest("label");
+      if (!label) return;
+      var name = fieldName(label);
+      if (!name) return;
+      var mark = name.querySelector(".upload-dot");
+      if (!mark) {
+        mark = dot(info.filled, info.name);
+        name.insertBefore(mark, name.firstChild);
+      }
+      mark.dataset.filled = info.filled ? "true" : "false";
+      mark.setAttribute("aria-label", info.name + (info.filled ? ": file added" : ": empty"));
+      mark.title = info.name + (info.filled ? ": file added" : ": empty");
+    });
+
+    /* Project card summaries, outside the collapsible body. */
+    var cards = projectCards();
+    state.cards.forEach(function (info, index) {
+      var card = cards[index];
+      if (!card) return;
+      var body = card.querySelector(".project-card-body");
+      var toggle = card.querySelector(".project-card-toggle");
+      var summary = card.querySelector(".project-card-summary");
+      if (!summary) {
+        summary = document.createElement("p");
+        summary.className = "project-card-summary";
+      }
+      var head = card.querySelector(".project-card-head");
+      if (!head) {
+        head = document.createElement("div");
+        head.className = "project-card-head";
+      }
+      if (head.parentNode !== card) {
+        var legend = card.querySelector("legend");
+        if (body && body.parentNode === card) card.insertBefore(head, body);
+        else if (legend) card.insertBefore(head, legend.nextSibling);
+        else card.insertBefore(head, card.firstChild);
+      }
+      if (summary.parentNode !== head || summary.nextElementSibling !== toggle) {
+        head.appendChild(summary);
+        if (toggle) head.appendChild(toggle);
+      }
+      var count = info.gallery;
+      summary.replaceChildren(
+        summaryItem(info.cover, info.cover ? "Cover" : "No cover", "Cover image"),
+        summaryItem(count > 0, count > 0 ? count + (count === 1 ? " image" : " images") : "No images", "Gallery images"),
+        summaryItem(info.pdf, info.pdf ? "PDF" : "No PDF", "Project PDF")
+      );
+    });
+
+    /* Each category with its projects under it. */
+    var rows = categoryFields.querySelectorAll(".work-category-row");
+    state.categories.forEach(function (info, index) {
+      var row = rows[index];
+      if (!row) return;
+      var line = row.querySelector(".category-projects");
+      if (!line) {
+        line = document.createElement("p");
+        line.className = "category-projects";
+        row.appendChild(line);
+      }
+      line.classList.toggle("is-empty", info.projects.length === 0);
+      line.textContent = info.projects.length
+        ? info.projects.join(" · ")
+        : "No projects in this category yet.";
+    });
+
+    var legend = document.querySelector("#portfolio-pdf-fields legend");
+    if (legend) {
+      var name = fieldName(legend);
+      if (name) {
+        var mark = name.querySelector(".upload-dot");
+        if (!mark) {
+          mark = dot(state.portfolio.filled, "Portfolio PDF");
+          name.insertBefore(mark, name.firstChild);
+        }
+        var deckText = state.portfolio.count
+          ? state.portfolio.count + (state.portfolio.count === 1 ? " project has a deck" : " projects have a deck")
+          : "no project has a deck yet";
+        mark.dataset.filled = state.portfolio.filled ? "true" : "false";
+        mark.setAttribute("aria-label", "Portfolio PDF: " + deckText);
+        mark.title = "Portfolio PDF: " + deckText;
+      }
+    }
+
+    var unassigned = categoryFields.querySelector(".category-unassigned");
+    if (state.unassigned.length) {
+      if (!unassigned) {
+        unassigned = document.createElement("p");
+        unassigned.className = "category-unassigned";
+        categoryFields.appendChild(unassigned);
+      }
+      unassigned.textContent = "Not in any category: " + state.unassigned.join(" · ");
+    } else if (unassigned) {
+      unassigned.remove();
+    }
+  }
+
+  function refresh() {
+    var state = collect();
+    var next = JSON.stringify(state);
+    if (next === signature) return;
+    signature = next;
+    render(state);
+  }
+
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    var run = function () { scheduled = false; refresh(); };
+    if (window.requestAnimationFrame) requestAnimationFrame(run); else setTimeout(run, 16);
+  }
+
+  addEventListener("load", schedule);
+  form.addEventListener("input", schedule, true);
+  form.addEventListener("change", schedule, true);
+  form.addEventListener("click", schedule, true);
+  categoryFields.addEventListener("input", schedule, true);
+  projectFields.addEventListener("input", schedule, true);
+  projectFields.addEventListener("change", schedule, true);
+
+  new MutationObserver(function (records) {
+    var allMine = records.length > 0;
+    for (var i = 0; i < records.length; i += 1) {
+      if (!isOwn(records[i].target)) { allMine = false; break; }
+    }
+    if (!allMine) schedule();
+  }).observe(form, {childList: true, subtree: true});
+
+  refresh();
+})();
 </script>
 </body>
 </html>
