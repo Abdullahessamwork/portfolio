@@ -4211,7 +4211,11 @@ function makeWorkFilters(projects, section) {
       if (!section.dataset.workFilter) delete section.dataset.workFilter;
       for (const other of buttons) other.setAttribute("aria-pressed", String(other.dataset.filter === value));
       const track = section.querySelector(".work-carousel");
-      if (track) track.scrollLeft = 0;
+      if (track) {
+        track.scrollLeft = 0;
+        track.dispatchEvent(new Event("scroll"));
+        requestAnimationFrame(() => track.dispatchEvent(new Event("scroll")));
+      }
       section.dispatchEvent(new Event("worklayoutchange"));
       const heading = section.querySelector(".heading-3");
       if (heading) {
