@@ -219,16 +219,29 @@ header{position:sticky;top:0;z-index:5;display:grid;justify-items:center;padding
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px}
 .section-head p{max-width:400px;color:var(--mute)}
 .heading-2,.heading-3{letter-spacing:-.045em}
-.project{grid-column:span 5;min-width:0}
+.project{grid-column:span 5;min-width:0;position:relative}
 .frame{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
 .frame-empty{border:1px solid var(--line);color:var(--mute)}
 .frame-empty::before,.frame-empty::after{content:"";position:absolute;inset:16px;border:1px solid var(--line);pointer-events:none}
 .frame-empty::after{inset:32px}
 .frame-empty span{position:relative;z-index:1;padding:8px;background:var(--frame);text-align:center}
-.project-image-button{display:block;width:100%;height:100%;border:0;padding:0;background:transparent;color:inherit;cursor:zoom-in}
-.project-image-button:focus-visible{outline-offset:-4px}
-.project-image-button img{transition:transform 700ms var(--curve)}
-.project-image-button:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.project-card-link{color:inherit;text-decoration:none}
+.project-card-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:2px}
+.project-card-link:focus-visible{outline:none}
+.project-card-link:focus-visible::after{outline:2px solid var(--focus);outline-offset:2px}
+
+
+.project-card-link{color:inherit;text-decoration:none}
+.project-card-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:2px}
+.project-card-link:focus-visible{outline:none}
+.project-card-link:focus-visible::after{outline:2px solid var(--focus);outline-offset:2px}
+.project-cover{transition:opacity 200ms ease-out,transform 700ms var(--curve)}
+.project:hover .project-cover{transform:scale(1.045)}
+.project-cover.is-swapping-out{opacity:0}
+.project-cover-ghost{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 200ms ease-out}
+.project-cover-ghost.is-visible{opacity:1}
+.project figcaption{transition:opacity 160ms ease-out,transform 160ms ease-out}
+.project figcaption.is-swapping-out{opacity:0;transform:translateY(-7px);transition-delay:60ms}
 .project figcaption{display:grid;gap:6px;padding-block:12px;overflow-wrap:anywhere}
 .project figcaption p{white-space:pre-line}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:64px}
@@ -318,24 +331,52 @@ footer{padding-block:24px}
   .reveal.pending,.tagline .word{opacity:1;transform:none}
   .hero-visual img{transform:none}
 }
-.frame-empty .project-image-button{z-index:1}
 .editor-import{border:1px solid var(--line);border-radius:8px;padding:16px}
 .project-cover-arrow{
   position:absolute;
   inset:auto 12px 12px auto;
+  z-index:2;
   display:grid;
   place-items:center;
-  width:36px;
-  height:36px;
+  width:40px;
+  height:40px;
   border-radius:50%;
-  background:rgb(24 24 24 / 70%);
-  color:#f5f2eb;
-  transition:transform 500ms var(--curve),background-color 300ms var(--curve);
+  border:1px solid rgb(24 24 24 / 55%);
+  background:rgb(247 244 238 / 94%);
+  color:#181818;
+  text-decoration:none;
+  transition:background-color 120ms ease-out,transform 120ms ease-out;
 }
-.project-image-button:is(:hover,:focus-visible) .project-cover-arrow{
-  transform:translate(2px,-2px);
-  background:rgb(24 24 24 / 88%);
+.project-cover-arrow[hidden]{display:none}
+.project-cover-arrow svg{transition:transform 120ms ease-out}
+.project-cover-arrow:is(:hover,:focus-visible){background:#fff}
+.project-cover-arrow:is(:hover,:focus-visible) svg{transform:translate(4px,-4px)}
+.project-cover-arrow:active{transform:scale(.96)}
+.project-cover-arrow:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.project-cover-arrow-label{
+  position:absolute;
+  inset-inline-end:calc(100% + 12px);
+  top:50%;
+  transform:translateY(-50%);
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid rgb(24 24 24 / 25%);
+  background:rgb(247 244 238 / 94%);
+  color:#181818;
+  font-size:1.0625rem;
+  font-weight:400;
+  line-height:1.25;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 120ms ease-out;
 }
+.project-cover-arrow:is(:hover,:focus-visible) .project-cover-arrow-label{opacity:1}
+.on-light .project-cover-arrow{border-color:rgb(247 244 238 / 60%);background:rgb(24 24 24 / 78%);color:#f5f2eb}
+.on-light .project-cover-arrow:is(:hover,:focus-visible){background:rgb(24 24 24 / 92%)}
+.on-light .project-cover-arrow-label{border-color:rgb(247 244 238 / 25%);background:rgb(24 24 24 / 84%);color:#f5f2eb}
+@media(pointer:coarse){.project-cover-arrow{width:44px;height:44px}}
+
 .project-name{
   font-size:1.0625rem;
   line-height:1.35;
@@ -550,7 +591,7 @@ footer{padding-block:24px}
   scroll-snap-stop:always;
 }
 .work-carousel .project .frame{aspect-ratio:4/3}
-.work-carousel .project-image-button:focus-visible{outline-offset:-4px}
+.work-carousel .project-card-link:focus-visible::after{outline-offset:-4px}
 .case-project-tags{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:8px}
 .case-skills,.case-software{display:grid;gap:8px;min-width:0;max-width:100%}
 .case-software .case-skills-list li{background:transparent}
@@ -895,9 +936,9 @@ html:has(.project-view-modes[open]){overflow:hidden}
 .work-carousel.is-carousel-grabbing * { user-select:none; }
 @media(any-hover:hover) and (any-pointer:fine) {
   .work-carousel.is-carousel-scrollable,
-  .work-carousel.is-carousel-scrollable .project-image-button { cursor:grab; }
+  .work-carousel.is-carousel-scrollable .project-card-link { cursor:grab; }
   .work-carousel.is-carousel-grabbing,
-  .work-carousel.is-carousel-grabbing .project-image-button { cursor:grabbing; }
+  .work-carousel.is-carousel-grabbing .project-card-link { cursor:grabbing; }
 }
 
 #home.editorial-hero{
@@ -951,7 +992,7 @@ html:has(.project-view-modes[open]){overflow:hidden}
   scroll-snap-type:none;
 }
 .work-showcase :is(.work-carousel-controls,.carousel-motion-progress){display:none!important}
-.work-showcase .work-carousel .project-image-button{cursor:pointer}
+.work-showcase .work-carousel .project-card-link{cursor:pointer}
 .work-showcase .project>figure{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,25%);
@@ -964,7 +1005,7 @@ html:has(.project-view-modes[open]){overflow:hidden}
 .work-showcase .project:nth-child(even) .frame{grid-column:2;grid-row:1}
 .work-showcase .project:nth-child(even) figcaption{grid-column:1;grid-row:1}
 .work-showcase .work-carousel .project .frame{aspect-ratio:16/9}
-.work-carousel .project .frame>.project-image-button{
+.work-carousel .project .frame>.project-cover-ghost{
   position:absolute;
   inset:0;
   width:100%;
@@ -4461,7 +4502,7 @@ function makeWorkCategory(name, projects, index) {
   track.setAttribute("role", "group");
   track.tabIndex = 0;
   for (const button of [previous,next]) button.setAttribute("aria-controls", track.id);
-  track.append(...projects.map(({project,index}) => makeProject(project, index)));
+  track.append(...projects.map(({project,index}) => makeProject(project, index, projects)));
   section.append(header, track);
   const cleanupCarouselMotion = makeCarouselMotion(track, section);
 
@@ -4616,6 +4657,7 @@ function renderWorkControls(sections) {
 }
 
 function renderWorkGallery(projects) {
+  workCards.clear();
   workCarouselCleanups.forEach(cleanup => cleanup());
   workCarouselCleanups = [];
   const sections = groupWorkProjects(projects);
@@ -4668,65 +4710,258 @@ function cardBlurb(project) {
   return custom || projectBlurb(project.description);
 }
 
-function makeProject(project, index) {
+const workCards = new Map();
+let workCardSerial = 0;
+const preloadedCovers = new Set();
+
+function coverOf(project) {
+  return project.image ? {image:project.image, alt:project.alt} : (project.gallery?.[0] || null);
+}
+
+function preloadCover(src) {
+  if (!src || preloadedCovers.has(src)) return;
+  preloadedCovers.add(src);
+  const pre = new Image();
+  pre.decoding = "async";
+  pre.src = src;
+}
+
+function coverLuminance(image) {
+  try {
+    const size = 16;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext("2d");
+    const width = image.naturalWidth;
+    const height = image.naturalHeight;
+    if (!width || !height) return 0.5;
+    const cropWidth = Math.max(1, Math.round(width * 0.3));
+    const cropHeight = Math.max(1, Math.round(height * 0.3));
+    context.drawImage(image, width - cropWidth, height - cropHeight, cropWidth, cropHeight, 0, 0, size, size);
+    const data = context.getImageData(0, 0, size, size).data;
+    let total = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      total += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+    }
+    return total / (data.length / 4);
+  } catch {
+    return 0.5;
+  }
+}
+
+addEventListener("popstate", event => {
+  const state = event.state || {};
+  for (const [id, card] of workCards) {
+    card.restore(id === state.workCard ? state.position : card.initial);
+  }
+});
+
+function makeProject(project, index, siblings) {
+  const items = Array.isArray(siblings) && siblings.length ? siblings : [{project, index}];
+  const start = Math.max(0, items.findIndex(item => item.project === project));
+  const content = hasProjectContent(project);
   const article = element("article", "project");
   const figure = element("figure", "project-figure");
   const frame = element("div", "frame");
-  const title = project.title || placeholder("project_" + (index + 1) + "_title");
-  const location = normalizeProjectFacts(project.facts).location;
-  article.classList.toggle("has-project-meta", Boolean(location || project.category || project.description || project.blurb || ownerMode));
-  const cover = project.image ? {image:project.image,alt:project.alt} : project.gallery?.[0];
-  if (hasProjectContent(project)) {
-    const button = element("button", "project-image-button");
-    button.type = "button";
-    button.setAttribute("aria-label", "Open project " + title);
-    if (cover) {
-      const image = element("img");
-      image.src = cover.image;
-      image.alt = cover.alt || title;
-      image.loading = "lazy";
-      image.width = 1200;
-      image.height = 900;
-      button.append(image);
-    } else {
-      frame.classList.add("frame-empty");
-    }
-    if (cover) {
-      const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      arrow.setAttribute("class", "project-cover-arrow");
-      arrow.setAttribute("width", "20");
-      arrow.setAttribute("height", "20");
-      arrow.setAttribute("viewBox", "0 0 24 24");
-      arrow.setAttribute("fill", "none");
-      arrow.setAttribute("stroke", "currentColor");
-      arrow.setAttribute("stroke-width", "1.5");
-      arrow.setAttribute("aria-hidden", "true");
-      const path = document.createElementNS(arrow.namespaceURI, "path");
-      path.setAttribute("d", "M5 19 19 5M7 5h12v12");
-      arrow.append(path);
-      button.append(arrow);
-    }
-    button.addEventListener("click", () => openProject(cvLinks.projectHash(project,index), button));
-    frame.append(button);
+
+  const image = element("img", "project-cover");
+  image.width = 1200;
+  image.height = 900;
+  image.loading = "lazy";
+
+  const arrow = element("a", "project-cover-arrow");
+  const arrowLabel = element("span", "project-cover-arrow-label");
+  const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  glyph.setAttribute("width", "20");
+  glyph.setAttribute("height", "20");
+  glyph.setAttribute("viewBox", "0 0 24 24");
+  glyph.setAttribute("fill", "none");
+  glyph.setAttribute("stroke", "currentColor");
+  glyph.setAttribute("stroke-width", "1.5");
+  glyph.setAttribute("aria-hidden", "true");
+  const glyphPath = document.createElementNS(glyph.namespaceURI, "path");
+  glyphPath.setAttribute("d", "M5 19 19 5M7 5h12v12");
+  glyph.append(glyphPath);
+  arrow.append(arrowLabel, glyph);
+
+  const caption = element("figcaption");
+  caption.setAttribute("aria-live", "polite");
+  const kicker = element("p", "caption-4 kicker");
+  const name = element("h3", content ? "project-name" : "heading-6");
+  name.dir = "auto";
+  const link = content ? element("a", "project-card-link") : null;
+  if (link) name.append(link);
+  const blurb = element("p", "body-6 project-blurb");
+  const place = element("p", "body-6 project-location");
+  place.dir = "auto";
+  caption.append(kicker, name, blurb, place);
+
+  if (content) {
+    frame.append(image, arrow);
   } else {
     frame.classList.add("frame-empty");
     frame.append(element("span", "caption-4", placeholder("project_" + (index + 1) + "_image")));
   }
-  const caption = element("figcaption");
-  if (project.category) caption.append(element("p", "caption-4 kicker", project.category));
-  const name = element("h3", hasProjectContent(project) ? "project-name" : "heading-6", title);
-  name.dir = "auto";
-  caption.append(name);
-  if (project.blurb || project.description || ownerMode) {
-    caption.append(element("p", "body-6 project-blurb", cardBlurb(project) || placeholder("project_description")));
-  }
-  if (location) {
-    const place = element("p", "body-6 project-location", location);
-    place.dir = "auto";
-    caption.append(place);
-  }
   figure.append(frame, caption);
   article.append(figure);
+
+  const cycle = items.filter(item => coverOf(item.project));
+  const cardId = "work-card-" + (++workCardSerial);
+  let current = items[start];
+  let swapping = false;
+
+  function paint(item) {
+    const data = item.project;
+    const label = data.title || placeholder("project_" + (item.index + 1) + "_title");
+    const text = cardBlurb(data);
+    const where = normalizeProjectFacts(data.facts).location;
+    if (link) {
+      link.textContent = label;
+      link.href = cvLinks.projectHash(data, item.index);
+      link.setAttribute("aria-label", "Open project " + label);
+    } else {
+      name.textContent = label;
+    }
+    kicker.textContent = data.category || "";
+    kicker.hidden = !data.category;
+    blurb.textContent = text || (ownerMode ? placeholder("project_description") : "");
+    blurb.hidden = !text && !ownerMode;
+    place.textContent = where || "";
+    place.hidden = !where;
+    article.classList.toggle("has-project-meta", Boolean(where || data.category || data.description || data.blurb || ownerMode));
+    const cover = coverOf(data);
+    if (cover && content) {
+      image.src = cover.image;
+      image.alt = cover.alt || label;
+    }
+    const at = cycle.indexOf(item);
+    const next = cycle.length > 1 && at >= 0 ? cycle[(at + 1) % cycle.length] : null;
+    if (next) {
+      const nextTitle = next.project.title || placeholder("project_" + (next.index + 1) + "_title");
+      const wraps = (at + 1) % cycle.length === 0;
+      arrow.hidden = false;
+      arrow.href = cvLinks.projectHash(next.project, next.index);
+      arrowLabel.textContent = "Next: " + nextTitle;
+      arrow.setAttribute("aria-label", "Next project: " + nextTitle + (wraps ? ", last project in this category, wraps to the first" : ""));
+    } else {
+      arrow.hidden = true;
+      arrow.removeAttribute("href");
+      arrow.removeAttribute("aria-label");
+    }
+  }
+
+  function updateTone() {
+    if (!content || !image.naturalWidth) return;
+    article.classList.toggle("on-light", coverLuminance(image) > 0.6);
+  }
+
+  function preloadAhead() {
+    const at = cycle.indexOf(current);
+    if (at < 0 || cycle.length < 2) return;
+    for (const step of [1, 2]) {
+      const cover = coverOf(cycle[(at + step) % cycle.length].project);
+      if (cover) preloadCover(cover.image);
+    }
+  }
+
+  function commit(target) {
+    current = target;
+    paint(target);
+    try {
+      history.pushState({workCard:cardId, position:items.indexOf(target)}, "", location.href);
+    } catch {}
+    preloadAhead();
+  }
+
+  function swap(step) {
+    const at = cycle.indexOf(current);
+    if (swapping || at < 0 || cycle.length < 2) return;
+    const target = cycle[(at + step + cycle.length) % cycle.length];
+    const cover = coverOf(target.project);
+    if (!content || !cover || reduceMotion.matches) {
+      commit(target);
+      return;
+    }
+    swapping = true;
+    let started = false;
+    const animate = () => {
+      if (started) return;
+      started = true;
+      const ghost = element("img", "project-cover project-cover-ghost");
+      ghost.src = cover.image;
+      ghost.alt = "";
+      ghost.setAttribute("aria-hidden", "true");
+      frame.append(ghost);
+      void ghost.offsetWidth;
+      ghost.classList.add("is-visible");
+      image.classList.add("is-swapping-out");
+      caption.classList.add("is-swapping-out");
+      setTimeout(() => {
+        commit(target);
+        image.classList.remove("is-swapping-out");
+        ghost.remove();
+        caption.classList.remove("is-swapping-out");
+        caption.style.transition = "none";
+        caption.style.opacity = "0";
+        caption.style.transform = "translateY(7px)";
+        requestAnimationFrame(() => {
+          caption.style.transition = "";
+          caption.style.opacity = "";
+          caption.style.transform = "";
+        });
+        swapping = false;
+      }, 220);
+    };
+    const pre = new Image();
+    pre.addEventListener("load", animate, {once:true});
+    pre.addEventListener("error", animate, {once:true});
+    pre.src = cover.image;
+    setTimeout(animate, 1200);
+  }
+
+  paint(current);
+  image.addEventListener("load", updateTone);
+  updateTone();
+
+  if (content && cycle.length > 1) {
+    arrow.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      swap(1);
+    });
+    article.addEventListener("pointerenter", preloadAhead, {passive:true});
+    article.addEventListener("touchstart", preloadAhead, {passive:true});
+    article.addEventListener("focusin", preloadAhead);
+    article.addEventListener("keydown", event => {
+      if (event.target !== link && event.target !== arrow) return;
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        swap(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        swap(-1);
+      }
+    });
+  }
+
+  if (link) {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
+      event.preventDefault();
+      openProject(cvLinks.projectHash(current.project, current.index), link);
+    });
+  }
+
+  workCards.set(cardId, {
+    initial: start,
+    restore(position) {
+      if (!article.isConnected || !Number.isInteger(position) || !items[position]) return;
+      swapping = false;
+      current = items[position];
+      paint(current);
+    }
+  });
+
   return article;
 }
 
@@ -5460,7 +5695,7 @@ function openProject(projectPath, trigger) {
     return;
   }
 
-  const cardImage = trigger.querySelector("img");
+  const cardImage = (trigger.closest?.(".project") || trigger).querySelector("img");
   const sharedImage = cardImage?.complete && cardImage.naturalWidth ? cardImage : null;
   function clearTransition() {
     sharedImage?.style.removeProperty("view-transition-name");
