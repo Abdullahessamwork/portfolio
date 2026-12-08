@@ -4786,9 +4786,10 @@ const workModeControls = find("#work-view-controls");
 const workCategoryJumps = find("#work-category-jumps");
 const showcaseToggle = find("#work-showcase");
 const carouselToggle = find("#work-carousel-mode");
-let workLayoutMode = "showcase";
+let workLayoutMode = "carousel";
 try {
-  if (localStorage.getItem("abdullah-portfolio-work-layout") === "carousel") workLayoutMode = "carousel";
+  const storedWorkLayout = localStorage.getItem("abdullah-portfolio-work-layout");
+  if (storedWorkLayout === "showcase" || storedWorkLayout === "carousel") workLayoutMode = storedWorkLayout;
 } catch {}
 let workReveal;
 
