@@ -1623,6 +1623,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 .deck-page{margin:0}
 .deck-page img{display:block;width:100%;height:auto;background:var(--soft,var(--panel))}
+/* Work filters next to the category heading */
+.work-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.work-filters button{
+  appearance:none;
+  font:inherit;
+  font-size:.8125rem;
+  line-height:1.2;
+  padding:6px 12px;
+  border:1px solid var(--line);
+  border-radius:9999px;
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  transition:background 120ms ease-out,color 120ms ease-out,border-color 120ms ease-out;
+}
+.work-filters button:hover{border-color:var(--ink)}
+.work-filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.work-filters .work-filter-count{opacity:.6;font-variant-numeric:tabular-nums;margin-inline-start:6px}
+.work-filters button[aria-pressed="true"] .work-filter-count{opacity:.8}
+.work-category[data-work-filter="working"] .project:not([data-work-filter="working"]),
+.work-category[data-work-filter="visualizing"] .project:not([data-work-filter="visualizing"]),
+.work-category[data-work-filter="bim"] .project:not([data-work-filter="bim"]){display:none}
+@media(max-width:680px){
+  .work-filters{gap:6px}
+  .work-filters button{padding:5px 10px;font-size:.75rem}
+}
+
 </style>
 </head>
 <body>
@@ -4114,6 +4141,92 @@ function makeCarouselMotion(track, section, before = null) {
   };
 }
 
+const WORK_FILTERS = [
+  {id:"all", label:"All"},
+  {id:"working", label:"Working"},
+  {id:"visualizing", label:"Visualizing"},
+  {id:"bim", label:"BIM"}
+];
+
+/* Which kind of work each project shows. Based on what the project's own record
+   says it delivered: drawings and documentation, rendered visuals, or Revit/BIM. */
+const WORK_FILTER_BY_ID = {
+  "matrouh-oasis-graduation-project":"working",
+  "360-cafe":"working",
+  "san-stefano-apartment":"working",
+  "high-school":"working",
+  "bluview-resort":"working",
+  "pocket-art-space":"visualizing",
+  "rialto-hotel":"working",
+  "fish-market":"working",
+  "alex-edutainment-hub":"working",
+  "ai-office-building":"visualizing",
+  "rest-house-zell-am-see":"visualizing",
+  "al-shaya-drive-thru-facade":"visualizing",
+  "pavilion":"working",
+  "alex-cube-student-residence":"working",
+  "villa-bode":"visualizing",
+  "mr-majed-facade-landscape":"visualizing",
+  "chalet-saudi-arabia":"working",
+  "specialty-coffee-shop":"working",
+  "gleem-bay-shade-structure":"bim",
+  "facade-colour-scheme":"visualizing"
+};
+
+function workFilterFor(project) {
+  const known = WORK_FILTER_BY_ID[project?.id];
+  if (known) return known;
+  const haystack = [
+    ...(project?.skills || []),
+    ...(project?.software || []),
+    project?.facts?.role || "",
+    project?.description || ""
+  ].join(" ").toLowerCase();
+  if (/revit|\bbim\b|family creation|families/.test(haystack)) return "bim";
+  if (/render|visuali|3d model/.test(haystack)) return "visualizing";
+  return "working";
+}
+
+function makeWorkFilters(projects, section) {
+  const row = element("div", "work-filters");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "Filter projects by kind of work");
+  const counts = {all:projects.length};
+  for (const item of projects) {
+    const key = workFilterFor(item.project);
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const buttons = WORK_FILTERS.map(filter => {
+    const button = element("button");
+    button.type = "button";
+    button.dataset.filter = filter.id;
+    button.setAttribute("aria-pressed", String(filter.id === "all"));
+    button.append(document.createTextNode(filter.label));
+    const count = element("span", "work-filter-count", String(counts[filter.id] || 0));
+    button.append(count);
+    if (!counts[filter.id]) button.hidden = true;
+    button.addEventListener("click", () => {
+      const value = filter.id;
+      section.dataset.workFilter = value === "all" ? "" : value;
+      if (!section.dataset.workFilter) delete section.dataset.workFilter;
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other.dataset.filter === value));
+      const track = section.querySelector(".work-carousel");
+      if (track) track.scrollLeft = 0;
+      section.dispatchEvent(new Event("worklayoutchange"));
+      const heading = section.querySelector(".heading-3");
+      if (heading) {
+        const rect = heading.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > innerHeight * 0.5) {
+          heading.scrollIntoView({block:"start", behavior:reduceMotion.matches ? "instant" : "smooth"});
+        }
+      }
+    });
+    return button;
+  });
+  row.append(...buttons);
+  return row;
+}
+
 function makeWorkCategory(name, projects, index) {
   const section = element("section", "work-category");
   const header = element("div", "work-category-header");
@@ -4122,6 +4235,8 @@ function makeWorkCategory(name, projects, index) {
   heading.id = "work-category-title-" + (index + 1);
   section.setAttribute("aria-labelledby", heading.id);
   header.append(heading);
+  const filters = makeWorkFilters(projects, section);
+  header.append(filters);
   const previous = carouselArrow(-1, name);
   const next = carouselArrow(1, name);
   previous.classList.add("work-strip-arrow", "is-previous");
@@ -4351,6 +4466,7 @@ function makeProject(project, index) {
   const figure = element("figure", "project-figure");
   const frame = element("div", "frame");
   const title = project.title || placeholder("project_" + (index + 1) + "_title");
+  article.dataset.workFilter = workFilterFor(project);
   const location = normalizeProjectFacts(project.facts).location;
   article.classList.toggle("has-project-meta", Boolean(location || project.category || project.description || project.blurb || ownerMode));
   const cover = project.image ? {image:project.image,alt:project.alt} : project.gallery?.[0];
