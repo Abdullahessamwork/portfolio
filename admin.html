@@ -551,6 +551,43 @@ footer{padding-block:24px}
 }
 .work-carousel .project .frame{aspect-ratio:4/3}
 .work-carousel .project-image-button:focus-visible{outline-offset:-4px}
+
+/* Work pager: carousel mode shows one project at a time */
+.work-categories:not(.work-showcase) .work-carousel{display:none}
+.work-categories.work-showcase .work-pager{display:none}
+.work-pager{display:grid;gap:16px;margin-bottom:8px}
+.work-pager-stage{position:relative;display:block;width:100%;max-width:1600px;margin-inline:auto;cursor:zoom-in}
+.work-pager-stage:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.work-pager-media{position:relative;overflow:hidden;background:var(--panel)}
+.work-pager-media img{display:block;width:100%;height:auto;transition:transform 300ms cubic-bezier(.22,.61,.36,1),opacity 300ms cubic-bezier(.22,.61,.36,1)}
+.work-pager-media img.is-ghost{position:absolute;inset:0;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+.work-pager-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:9999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0;transition:background 120ms ease-out,color 120ms ease-out,transform 120ms ease-out}
+.work-pager-arrow:hover{background:var(--ink);color:var(--paper)}
+.work-pager-arrow:active{transform:translateY(-50%) scale(.96)}
+.work-pager-arrow:focus-visible{outline-offset:3px}
+.work-pager-arrow.is-previous{left:12px}
+.work-pager-arrow.is-next{right:12px}
+.work-pager-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;width:100%;max-width:1600px;margin-inline:auto}
+.work-pager-caption{flex:1 1 auto;min-width:0;display:grid;gap:4px}
+.work-pager-caption .project-name{margin:0}
+.work-pager-caption .project-name a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.work-pager-caption .project-name a:hover{border-bottom-color:currentColor}
+.work-pager-caption .project-blurb{margin:0;max-width:60ch}
+.work-pager-counter{flex:none;margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.66}
+.work-pager-caption.is-entering{animation:workPagerCaptionIn 220ms ease-out both}
+@keyframes workPagerCaptionIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .work-pager-media img{transition:none!important}
+  .work-pager-caption.is-entering{animation:none}
+  .work-pager-arrow{transition:none}
+}
+@media(max-width:680px){
+  .work-pager-bar{flex-direction:column;gap:8px}
+  .work-pager-counter{text-align:left}
+  .work-pager-arrow{width:44px;height:44px}
+  .work-pager-arrow.is-previous{left:8px}
+  .work-pager-arrow.is-next{right:8px}
+}
 .case-project-tags{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:8px}
 .case-skills,.case-software{display:grid;gap:8px;min-width:0;max-width:100%}
 .case-software .case-skills-list li{background:transparent}
@@ -4442,6 +4479,193 @@ function makeCarouselMotion(track, section, before = null) {
   };
 }
 
+function workPagerCover(project) {
+  return project.image ? {image:project.image, alt:project.alt} : project.gallery?.[0] || null;
+}
+
+function workPagerGlyph(direction) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.5");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", direction < 0 ? "M15 5 8 12l7 7" : "M9 5l7 7-7 7");
+  svg.append(path);
+  return svg;
+}
+
+function makeWorkPager(items, name) {
+  const pager = element("div", "work-pager");
+  pager.setAttribute("role", "group");
+  pager.setAttribute("aria-roledescription", "carousel");
+  pager.setAttribute("aria-label", name);
+  const stage = element("div", "work-pager-stage");
+  stage.tabIndex = 0;
+  const media = element("div", "work-pager-media");
+  const image = element("img", "work-pager-image is-current");
+  image.decoding = "async";
+  const ghost = element("img", "work-pager-image is-ghost");
+  ghost.alt = "";
+  ghost.setAttribute("aria-hidden", "true");
+  media.append(image, ghost);
+  const previous = element("button", "work-pager-arrow is-previous");
+  previous.type = "button";
+  previous.setAttribute("aria-label", "Previous project");
+  previous.append(workPagerGlyph(-1));
+  const next = element("button", "work-pager-arrow is-next");
+  next.type = "button";
+  next.setAttribute("aria-label", "Next project");
+  next.append(workPagerGlyph(1));
+  stage.append(media, previous, next);
+  const bar = element("div", "work-pager-bar");
+  const caption = element("div", "work-pager-caption");
+  caption.setAttribute("aria-live", "polite");
+  const counter = element("p", "work-pager-counter caption-4");
+  bar.append(caption, counter);
+  pager.append(stage, bar);
+
+  let position = 0;
+  let flipping = false;
+  const single = items.length < 2;
+  previous.hidden = single;
+  next.hidden = single;
+  counter.hidden = single;
+  previous.disabled = single;
+  next.disabled = single;
+
+  function preloadAhead() {
+    const ahead = items[(position + 1) % items.length];
+    const cover = ahead && workPagerCover(ahead.project);
+    if (cover) { const pre = new Image(); pre.src = cover.image; }
+  }
+
+  function paintCaption() {
+    const item = items[position];
+    const project = item.project;
+    caption.replaceChildren();
+    if (project.category) caption.append(element("p", "caption-4 kicker", project.category));
+    const heading = element("h4", "project-name");
+    heading.dir = "auto";
+    const link = element("a", "work-pager-link", project.title || "");
+    link.href = cvLinks.projectHash(project, item.index);
+    heading.append(link);
+    caption.append(heading);
+    const blurb = cardBlurb(project);
+    if (blurb) caption.append(element("p", "body-6 project-blurb", blurb));
+    const location = normalizeProjectFacts(project.facts).location;
+    if (location) {
+      const place = element("p", "body-6 project-location", location);
+      place.dir = "auto";
+      caption.append(place);
+    }
+    counter.textContent = (position + 1) + " / " + items.length;
+    previous.setAttribute("aria-label", "Previous project: " + items[(position - 1 + items.length) % items.length].project.title);
+    next.setAttribute("aria-label", "Next project: " + items[(position + 1) % items.length].project.title);
+    caption.classList.remove("is-entering");
+    void caption.offsetWidth;
+    caption.classList.add("is-entering");
+  }
+
+  function paintImage() {
+    const cover = workPagerCover(items[position].project);
+    if (!cover) { image.removeAttribute("src"); image.alt = ""; return; }
+    image.src = cover.image;
+    image.alt = cover.alt || items[position].project.title || "";
+    preloadAhead();
+  }
+
+  function resetLayers() {
+    image.style.transition = "none";
+    ghost.style.transition = "none";
+    image.style.transform = "translateX(0)";
+    image.style.opacity = "1";
+    ghost.style.transform = "translateX(0)";
+    ghost.style.opacity = "0";
+    void image.offsetWidth;
+    image.style.transition = "";
+    ghost.style.transition = "";
+  }
+
+  function step(direction) {
+    if (single) return false;
+    const target = (position + direction + items.length) % items.length;
+    const cover = workPagerCover(items[target].project);
+    position = target;
+    paintCaption();
+    if (!cover || reduceMotion.matches) {
+      paintImage();
+      resetLayers();
+      return true;
+    }
+    ghost.src = cover.image;
+    ghost.style.transition = "none";
+    ghost.style.transform = "translateX(" + (direction * 40) + "px)";
+    ghost.style.opacity = "0";
+    image.style.transition = "none";
+    image.style.transform = "translateX(0)";
+    image.style.opacity = "1";
+    void ghost.offsetWidth;
+    ghost.style.transition = "";
+    image.style.transition = "";
+    ghost.style.transform = "translateX(0)";
+    ghost.style.opacity = "1";
+    image.style.transform = "translateX(" + (-direction * 40) + "px)";
+    image.style.opacity = "0";
+    flipping = true;
+    clearTimeout(step.timer);
+    step.timer = setTimeout(() => {
+      flipping = false;
+      paintImage();
+      resetLayers();
+    }, 310);
+    return true;
+  }
+
+  function open() {
+    const item = items[position];
+    openProject(cvLinks.projectHash(item.project, item.index), media);
+  }
+
+  stage.addEventListener("click", event => {
+    if (event.target.closest(".work-pager-arrow")) return;
+    open();
+  });
+  previous.addEventListener("click", event => { event.stopPropagation(); step(-1); });
+  next.addEventListener("click", event => { event.stopPropagation(); step(1); });
+  stage.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+  stage.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    tracking = true;
+    startX = event.clientX;
+    startY = event.clientY;
+  });
+  stage.addEventListener("pointerup", event => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    step(dx < 0 ? 1 : -1);
+  });
+  stage.addEventListener("pointercancel", () => { tracking = false; });
+
+  paintCaption();
+  paintImage();
+
+  return {element:pager, step, stage, get flipping(){ return flipping; }};
+}
+
 function makeWorkCategory(name, projects, index) {
   const section = element("section", "work-category");
   const header = element("div", "work-category-header");
@@ -4463,6 +4687,9 @@ function makeWorkCategory(name, projects, index) {
   for (const button of [previous,next]) button.setAttribute("aria-controls", track.id);
   track.append(...projects.map(({project,index}) => makeProject(project, index)));
   section.append(header, track);
+  const pager = makeWorkPager(projects, name);
+  section.append(pager.element);
+  section.addEventListener("worklayoutchange", scheduleUpdate);
   const cleanupCarouselMotion = makeCarouselMotion(track, section);
 
   let hoverTimer;
@@ -4470,6 +4697,13 @@ function makeWorkCategory(name, projects, index) {
   let observer;
   function updateArrows() {
     frame = undefined;
+    if (!workLayout.classList.contains("work-showcase")) {
+      const single = projects.length < 2;
+      controls.hidden = single;
+      previous.setAttribute("aria-disabled", "false");
+      next.setAttribute("aria-disabled", "false");
+      return;
+    }
     const overflow = track.scrollWidth - track.clientWidth;
     controls.hidden = overflow <= 2;
     previous.setAttribute("aria-disabled", String(track.scrollLeft <= 2));
@@ -4479,6 +4713,7 @@ function makeWorkCategory(name, projects, index) {
     if (!frame) frame = requestAnimationFrame(updateArrows);
   }
   function move(direction) {
+    if (!workLayout.classList.contains("work-showcase")) return pager.step(direction);
     const button = direction < 0 ? previous : next;
     if (button.getAttribute("aria-disabled") === "true") return false;
     const max = track.scrollWidth - track.clientWidth;
@@ -4581,6 +4816,7 @@ function applyWorkLayout(mode) {
   workLayoutMode = mode;
   const showcase = mode === "showcase";
   workLayout.classList.toggle("work-showcase", showcase);
+  for (const section of all(".work-category", workLayout)) section.dispatchEvent(new Event("worklayoutchange"));
   showcaseToggle.setAttribute("aria-pressed", String(showcase));
   carouselToggle.setAttribute("aria-pressed", String(!showcase));
   watchWorkProjects();
