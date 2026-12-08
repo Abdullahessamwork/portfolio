@@ -1609,6 +1609,106 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 }
 </style>
+<style id="editor-shell-styles" class="owner">
+/* Editor shell: sticky save bar, saved/unsaved state, readable sections. */
+.editor{max-width:880px}
+.editor-bar{
+  position:sticky;top:8px;z-index:40;
+  display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;
+  padding:12px 16px;border:1px solid var(--line);border-radius:8px;
+  background:var(--nav);backdrop-filter:blur(12px);
+  box-shadow:0 6px 24px rgb(0 0 0 / 8%);
+}
+.editor-bar-text{display:grid;gap:2px;min-width:0}
+.editor-bar-kicker{color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.editor-state{display:flex;align-items:center;gap:8px;font-size:.9375rem;line-height:1.3;font-weight:600}
+.editor-state-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.editor-state[data-state="clean"] .editor-state-dot{background:#5f8a52}
+.editor-state[data-state="dirty"] .editor-state-dot{background:#c8862a}
+.editor-state[data-state="saving"] .editor-state-dot{background:#4a7fb5;animation:editor-pulse 1.1s ease-in-out infinite}
+.editor-state[data-state="saved"] .editor-state-dot{background:#3f7d46}
+.editor-state[data-state="error"] .editor-state-dot{background:#b23b2e}
+.editor-state[data-state="warn"] .editor-state-dot{background:#c8862a}
+.editor-state[data-state="dirty"]{color:#8a5a12}
+.editor-state[data-state="error"]{color:#9d3226}
+.editor-state[data-state="warn"]{color:#8a5a12}
+:root[data-theme="dark"] .editor-state[data-state="dirty"],
+:root[data-theme="dark"] .editor-state[data-state="warn"]{color:#e0b070}
+:root[data-theme="dark"] .editor-state[data-state="error"]{color:#e89184}
+@keyframes editor-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.editor-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.editor-bar-actions .button{white-space:nowrap}
+
+.editor-head{display:grid;gap:14px;margin-block:8px 0;text-align:start;justify-items:stretch}
+.editor-explain{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.editor-explain li{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;
+  padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+}
+.editor-explain-tag{
+  font-size:.6875rem;line-height:1.6;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 8px;border:1px solid var(--line);border-radius:4px;white-space:nowrap;
+}
+.editor-explain-tag.is-save{background:var(--action);color:var(--on-action);border-color:var(--action)}
+.editor-explain-note{
+  padding:10px 12px;border-inline-start:3px solid var(--accent);
+  background:var(--panel);border-radius:4px;
+}
+
+.editor-contents{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:8px}
+.editor-contents ol{margin:0;padding-inline-start:1.25rem;display:grid;gap:6px;font-size:.9375rem}
+.editor-contents a{text-decoration:none;border-bottom:1px solid transparent}
+.editor-contents a:hover,.editor-contents a:focus-visible{border-color:currentColor}
+.editor-count{color:var(--mute);font-weight:400}
+@media (min-width:760px){.editor-contents ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}}
+
+.editor-section{display:grid;gap:12px}
+.editor-form{display:grid;gap:24px}
+.editor-step{
+  display:inline-grid;place-items:center;min-width:26px;height:26px;margin-inline-end:10px;
+  border:1px solid var(--line);border-radius:50%;font-size:.75rem;font-weight:600;color:var(--mute);
+  vertical-align:1px;
+}
+.editor-connection .actions{margin-top:4px}
+#editor-section-connection.needs-token{border-color:var(--accent)}
+#editor-section-connection.needs-token .heading-6{color:var(--accent)}
+
+.project-index-wrap{display:grid;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:8px}
+.project-index{margin:0;padding-inline-start:1.25rem;font-size:.9375rem;line-height:1.9}
+.project-index a{text-decoration:none;border-bottom:1px solid transparent}
+.project-index a:hover,.project-index a:focus-visible{border-color:currentColor}
+@media (min-width:700px){.project-index{columns:2;column-gap:24px}}
+.project-index li{break-inside:avoid}
+
+.project-card-toggle{justify-self:start;font-size:.875rem;min-height:36px;padding:4px 12px}
+.project-card-body{display:grid;gap:16px;min-width:0}
+
+.editor-save{
+  display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;
+  padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);
+}
+#editor-section-export code,#editor-section-connection code{font-size:.85em;padding:1px 4px;border:1px solid var(--line);border-radius:3px}
+
+.editor-preview-toast{
+  position:fixed;inset-inline:16px;bottom:16px;z-index:80;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  max-width:620px;margin-inline:auto;padding:12px 16px;
+  border:1px solid var(--line);border-radius:8px;background:var(--paper);
+  box-shadow:0 10px 34px rgb(0 0 0 / 22%);
+}
+@media (max-width:560px){
+  .editor-bar{top:4px;padding:8px 12px;gap:8px}
+  .editor-bar-kicker{display:none}
+  .editor-bar-actions{width:100%}
+  .editor-bar-actions .button{flex:1 1 0}
+  .editor{padding-block:16px 48px}
+}
+</style>
+<style id="deck-page-styles">
+/* Project deck pages: the public export shows the pre-rendered page images. */
+.deck-page{margin:0}
+.deck-page img{display:block;width:100%;height:auto;background:var(--soft,var(--panel))}
+</style>
 </head>
 <body>
 <a class="skip button-md" href="#main">Skip to content</a>
@@ -1852,53 +1952,152 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </article>
 </main>
 <section class="editor wrap stack" id="editor-panel" hidden aria-labelledby="editor-title">
-<a href="#home" class="title-3">← Return to portfolio</a>
-<h1 class="heading-3" id="editor-title" tabindex="-1">Portfolio editor</h1>
-<p class="body-3">Update your work below. Add a cover image for the work index, then upload gallery images, a PDF, or both for the project page.</p>
-<div class="actions">
-  <a href="#cv-editor" class="button primary button-md">ATS CV Maker</a>
-  <a href="#demo" class="button button-md">Preview demo projects</a>
+<div class="editor-bar" id="editor-bar">
+  <div class="editor-bar-text">
+    <p class="caption-4 editor-bar-kicker">Portfolio editor</p>
+    <p class="editor-state" id="save-state" data-state="clean" role="status" aria-live="polite">
+      <span class="editor-state-dot" aria-hidden="true"></span><span id="save-state-text">No changes yet</span>
+    </p>
+  </div>
+  <div class="editor-bar-actions">
+    <button class="button button-md" type="button" id="shell-preview">Preview</button>
+    <button class="button primary button-md" type="button" id="shell-save">Save &amp; publish</button>
+  </div>
 </div>
-<div class="editor-import stack">
-<label class="body-3">Import previous portfolio HTML
-<input class="body-3" id="portfolio-import" type="file" accept=".html,text/html">
-</label>
-<p class="body-6">Already added projects? Choose your last exported HTML file to load its saved content into this editor. Import replaces the current editor entries.</p>
-<p class="body-6" id="import-status" role="status"></p>
+
+<div class="editor-head">
+  <a href="#home" class="title-3">← Back to the portfolio</a>
+  <h1 class="heading-3" id="editor-title" tabindex="-1">Edit your portfolio</h1>
+  <p class="body-3">Change what you need below, then press <strong>Save &amp; publish</strong>. Your edits stay in this tab until you do. If you close or reload the page without saving, they are gone.</p>
+  <ul class="editor-explain">
+    <li><span class="editor-explain-tag">Preview</span><span class="body-6">Shows the change on this page only. The live site stays exactly as it is.</span></li>
+    <li><span class="editor-explain-tag is-save">Save &amp; publish</span><span class="body-6">This is the save step. It writes the new page to your GitHub site, and the live page updates in about a minute.</span></li>
+  </ul>
+  <p class="body-6 editor-explain-note" lang="ar" dir="rtl">التعديلات مش بتتحفظ لوحدها — زرار «Save &amp; publish» هو الحفظ.</p>
+  <div class="actions">
+    <a href="#cv-editor" class="button button-md">ATS CV maker</a>
+    <a href="#demo" class="button button-md">Preview demo projects</a>
+  </div>
 </div>
-<form id="editor-form">
-<fieldset><legend class="heading-6">Header branding</legend><div class="stack" id="header-brand-fields"></div></fieldset>
-<fieldset><legend class="heading-6">Profile and contact</legend><div class="stack" id="profile-fields"></div></fieldset>
-<fieldset><legend class="heading-6">Hero image and CV</legend><div class="stack" id="media-fields"></div></fieldset>
+
+<nav class="editor-contents" aria-labelledby="editor-contents-title">
+  <h2 class="heading-6" id="editor-contents-title">What you can edit</h2>
+  <ol>
+    <li><a href="#editor-section-connection">Saving to your site</a></li>
+    <li><a href="#editor-section-branding">Header and logo</a></li>
+    <li><a href="#editor-section-profile">Profile and contact</a></li>
+    <li><a href="#editor-section-hero">Hero image and CV</a></li>
+    <li><a href="#editor-section-categories">Project categories</a></li>
+    <li><a href="#editor-section-projects">Projects <span class="editor-count" id="project-count"></span></a></li>
+    <li><a href="#certificate-editor">Certificates and courses</a></li>
+    <li><a href="#editor-section-copy">Services and FAQs</a></li>
+    <li><a href="#portfolio-pdf-fields">Portfolio PDF</a></li>
+    <li><a href="#editor-section-export">Export files</a></li>
+    <li><a href="#editor-section-import">Start from an older file</a></li>
+  </ol>
+</nav>
+
+<section class="editor-section" id="editor-section-connection" aria-labelledby="editor-section-connection-title">
+  <h2 class="heading-6" id="editor-section-connection-title"><span class="editor-step">1</span> Saving to your site</h2>
+  <p class="body-6">Your site is the file <code>index.html</code> in your GitHub repo. Saving writes the new page there. The first time you save, paste a GitHub token that can write to that repo; it is kept in this browser only and never written into the site files.</p>
+  <div id="connection-slot"></div>
+</section>
+
+<form id="editor-form" class="editor-form">
+<fieldset id="editor-section-branding">
+  <legend class="heading-6"><span class="editor-step">2</span> Header and logo</legend>
+  <p class="body-6">The name at the top of every page. Leave it blank to use your portfolio name.</p>
+  <div class="stack" id="header-brand-fields"></div>
+</fieldset>
+
+<fieldset id="editor-section-profile">
+  <legend class="heading-6"><span class="editor-step">3</span> Profile and contact</legend>
+  <p class="body-6">Your name, title, introduction and the contact links visitors use. Name, professional title and hero introduction are required.</p>
+  <div class="stack" id="profile-fields"></div>
+</fieldset>
+
+<fieldset id="editor-section-hero">
+  <legend class="heading-6"><span class="editor-step">4</span> Hero image and CV</legend>
+  <p class="body-6">The big image at the top, an optional profile photo, and the CV file the download button points to.</p>
+  <div class="stack" id="media-fields"></div>
+</fieldset>
+
+<fieldset id="editor-section-categories">
+  <legend class="heading-6"><span class="editor-step">5</span> Project categories</legend>
+  <p class="body-6">The sections your projects are grouped into on the work page. Each project is put in one of these in the Projects section below.</p>
+  <div id="work-category-fields" class="stack"></div>
+</fieldset>
+
+<fieldset id="editor-section-projects">
+  <legend class="heading-6"><span class="editor-step">6</span> Projects</legend>
+  <p class="body-6">Open a project to edit it. Use the handle or ↑ ↓ to change its position inside its category.</p>
+  <div class="project-index-wrap">
+    <p class="body-6"><strong>Jump to a project</strong></p>
+    <ol class="project-index" id="project-index"></ol>
+    <div class="actions">
+      <button class="button button-md" type="button" id="projects-open-all">Open all</button>
+      <button class="button button-md" type="button" id="projects-close-all">Close all</button>
+    </div>
+  </div>
+  <div class="project-fields" id="project-fields"></div>
+  <button class="button button-md" type="button" id="add-project">Add project</button>
+</fieldset>
+
 <fieldset id="certificate-editor">
-  <legend class="heading-6">Certificates and courses</legend>
+  <legend class="heading-6"><span class="editor-step">7</span> Certificates and courses</legend>
   <p class="body-6">Add an entry to give it a page you can link from your CV. The file and verification URL are optional.</p>
   <div class="stack" id="certificate-fields"></div>
   <div class="actions">
     <button class="button button-md" type="button" id="add-certificate">Add certificate or course</button>
   </div>
 </fieldset>
-<fieldset><legend class="heading-6">Services and FAQs</legend><div class="stack" id="copy-fields"></div></fieldset>
-<fieldset><legend class="heading-6">Project categories</legend>
-<p class="body-6">Drag the handle or use the arrows to change the category order.</p><div id="work-category-fields" class="stack"></div></fieldset>
-<fieldset><legend class="heading-6">Projects</legend>
-<p class="body-6">Drag a project’s handle or use its arrows to change its position within its category.</p><div class="project-fields" id="project-fields"></div><button class="button button-md" type="button" id="add-project">Add project</button></fieldset>
-<div class="actions">
-<button class="button button-md" type="submit" value="preview">Preview changes</button>
-<button id="editor-cv-preview" type="submit" value="cv-preview" formnovalidate hidden>Preview CV</button>
-<button class="button primary button-md" type="submit" value="public">Export public HTML</button>
-<button class="button button-md" type="submit" value="editor">Export editable HTML</button>
-</div>
+
+<fieldset id="editor-section-copy">
+  <legend class="heading-6"><span class="editor-step">8</span> Services and FAQs</legend>
+  <p class="body-6">One line per item, with the title and the description separated by a vertical bar.</p>
+  <div class="stack" id="copy-fields"></div>
+</fieldset>
+
 <fieldset id="portfolio-pdf-fields">
-  <legend class="heading-6">Portfolio PDF</legend>
-  <p class="body-6">Download your current projects in one PDF with a cover, contents and page numbers.</p>
+  <legend class="heading-6"><span class="editor-step">9</span> Portfolio PDF</legend>
+  <p class="body-6">Download your projects as one PDF with a cover, contents and page numbers. This only makes a file on your device; it does not save anything.</p>
   <label class="body-3">PDF scope
     <select class="body-3" id="portfolio-pdf-scope"></select>
   </label>
   <div class="actions"><button class="button primary button-md" type="submit" value="pdf" formnovalidate>Export portfolio PDF</button></div>
 </fieldset>
+
+<fieldset id="editor-section-export">
+  <legend class="heading-6"><span class="editor-step">10</span> Export files</legend>
+  <p class="body-6">Only needed if you want a copy on your computer. <strong>Save &amp; publish</strong> already writes the live site, so you do not need these for a normal update.</p>
+  <div class="actions">
+    <button class="button button-md" type="submit" value="public">Download the public page (index.html)</button>
+    <button class="button button-md" type="submit" value="editor">Download an editable copy</button>
+  </div>
+  <button id="editor-cv-preview" type="submit" value="cv-preview" formnovalidate hidden>Preview CV</button>
+</fieldset>
+
+<div class="editor-save" id="editor-save-bottom">
+  <div>
+    <p class="title-3">Finished editing?</p>
+    <p class="body-6" id="save-state-bottom">No changes yet</p>
+  </div>
+  <div class="actions">
+    <button class="button button-md" type="submit" value="preview" id="preview-submit">Preview</button>
+    <button class="button primary button-md" type="button" id="shell-save-2">Save &amp; publish</button>
+  </div>
+</div>
 <p class="body-3" id="editor-status" role="status"></p>
 </form>
+
+<section class="editor-import stack" id="editor-section-import">
+  <h2 class="heading-6"><span class="editor-step">11</span> Start from an older file</h2>
+  <label class="body-3">Import previous portfolio HTML
+    <input class="body-3" id="portfolio-import" type="file" accept=".html,text/html">
+  </label>
+  <p class="body-6">Choose an HTML file you exported from this editor before, to load its saved content into the editor. Import replaces what is currently in the editor.</p>
+  <p class="body-6" id="import-status" role="status"></p>
+</section>
 </section>
 <dialog class="project-view-modes" id="project-view-modes" data-mode="fit" aria-labelledby="project-view-title">
   <header class="project-view-toolbar">
@@ -1935,7 +2134,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <noscript><p class="wrap body-3">Enable JavaScript to view the gallery and contact details.</p></noscript>
 <script type="application/json" id="hero-art">"assets/hero.webp"</script>
-<script type="application/json" id="portfolio-data">{"name":"Abdullah Essam","role":"Architect","region":"Egypt · Saudi Arabia · Kuwait","intro":"Architectural design, BIM & Revit, technical documentation, and 3D visualization.","proof":"Experience with a Kuwaiti engineering consultancy and freelance architecture work across the Gulf.","bio":"I’m an architect working across design, Revit modeling, construction documentation, and 3D visualization. My experience includes working with a Kuwaiti engineering consultancy and supporting clients and offices in the Gulf through freelance architecture work.","tools":"I’ve collaborated with project teams through Autodesk Construction Cloud (ACC).","whatsapp":"","message":"Hi Abdullah, I’d like to discuss an architecture project. Can I share the brief?","email":"","linkedin":"","socials":"","privacy":"","terms":"","hero":"","heroAlt":"","cv":"","projects":[{"id":"matrouh-oasis-graduation-project","title":"Matrouh Oasis","alt":"The oasis in aerial view, the buildings along the agricultural valley with the terraces, greenhouses and solar fields around them","category":"Academic","workCategory":"design","description":"A graduation project for a centre for agritech, agricultural investment and eco-tourism in the eastern sector of Marsa Matrouh, on the desert edge of the coast. The deck runs from site and context through design development to the architectural drawings: the site plan, the research and manufacturing level and the entrance and mezzanine level, the exploded axonometric, the elevations and sections, the structural strategy, the facade and climate response, the water systems, the agricultural technologies and the crop suitability, the planting palette, and the visitor experience from the arrival and the promenade to the agricultural discovery and the learning spaces. Individual graduation project, Alexandria University, Faculty of Fine Arts, Architecture Department, 2026, supervised by Dr. Hoda Gaber with teaching assistant Doaa Abaza.","facts":{"role":"Individual graduation project, design and drawings","location":"Eastern Sector of Marsa Matrouh, Egypt","projectType":"Graduation project, Alexandria University, Faculty of Fine Arts","year":"2026"},"skills":["Site analysis","Master planning","Program zoning","Architectural drawings","Structural strategy","Water and agricultural systems"],"software":[],"pdf":"pdfs/matrouh-oasis.pdf","pdfName":"Matrouh Oasis - Architecture Portfolio 2026.pdf","image":"assets/covers/matrouh-oasis-graduation-project.webp","gallery":[],"pages":{"count":31,"w":2000,"h":1125}},{"id":"360-cafe","title":"360 Cafe","alt":"The circular cafe pavilion offshore in aerial view, its terrace ring and the three bridges linking it to the curved promenade","category":"Academic","workCategory":"design","description":"A circular cafe pavilion set just offshore in the Eastern Sector of Marsa Matrouh, reached from a curved promenade along the water edge by three bridges that fan out towards the plan. The deck runs from the project context and the pavilion position in the waterfront master plan through the site and ground plans, the south and north elevations and section 1-1, and the structural and material system: radial steel columns and ring beams under a shallow roof, a sloped palm-leaf ceiling around the aluminium-framed skylight, wood-plastic composite deck and cladding, a glass balustrade, and a microcement finish on the round bar counter. It closes with the rendered views: the arrival across the water, the outdoor seating terrace, the waterfront dining ring, and the central bar under the radial skylight. Academic studio project, G.5-A, Alexandria University, Faculty of Fine Arts, Architecture Department, 2026.","facts":{"role":"","location":"Eastern Sector, Marsa Matrouh, Egypt","projectType":"Academic studio project, G.5-A, Alexandria University, Faculty of Fine Arts","year":"2026"},"skills":["Circular planning","Site and promenade planning","Plans, elevations and sections","Structural and material systems","Visualisation"],"software":[],"pdf":"pdfs/360-cafe.pdf","pdfName":"360 Cafe - Architectural Portfolio.pdf","image":"assets/covers/360-cafe.webp","gallery":[],"pages":{"count":8,"w":2000,"h":1250}},{"id":"san-stefano-apartment","title":"San Stefano Apartment","alt":"The kitchen and the large bathroom as designed, the joinery, the worktop and the finishes in place","category":"Professional","workCategory":"design","description":"A complete interior fit-out for an apartment in San Stefano, Alexandria, carried from the furniture plan through the kitchen, both bathrooms, the entrance joinery, the paint and the technical drawings. The deck holds the furniture plan for every room with its furniture table, the axonometric of the flat, the entrance unit in section and in three views, the kitchen and both bathrooms in plan, in view from above and in rendered views, the paint proposal with its schedule, and the technical drawings: air conditioning distribution, lighting and power circuits, water supply and drainage, with the electrical and the kitchen and window schedules. The work was done through NO NAME, Architecture & Engineering Studio, with the design and the documentation on my side and my partner on site.","facts":{"role":"Interior fit-out: design and documentation, through NO NAME, Architecture & Engineering Studio","location":"San Stefano, Alexandria, Egypt","projectType":"Apartment interior fit-out, professional","year":"2026"},"skills":["Furniture planning","Joinery design","Kitchen and bathroom design","Colour and finishes","Technical drawings","Schedules and quantity takeoff"],"software":[],"pdf":"pdfs/san-stefano-apartment.pdf","pdfName":"San Stefano Apartment - Architectural Portfolio.pdf","image":"assets/covers/san-stefano-apartment.webp","gallery":[],"pages":{"count":21,"w":2000,"h":1125}},{"id":"high-school","title":"High School","workCategory":"design","category":"Academic","description":"A high school planned as four teaching wings around a sequence of courts, so classrooms open onto shaded outdoor space instead of a single loaded corridor. The wings step in plan and section to break up the mass, and the elevations pair an ivory mineral finish with champagne-toned fins, bronze openwork screens and blue-grey glazing. The deck runs from site analysis and form development through the campus site plan, floor plans, elevations and sections to the entrance forecourt and classroom interiors.","image":"assets/covers/high-school.webp","alt":"Aerial view of the High School campus with its four teaching wings and courtyards","facts":{"role":"","location":"","year":"","phase":"Design development"},"skills":["Site planning","Form development","Floor plans","Elevations and materials","Sections","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/high-school.pdf","pdfName":"High School - Architectural Portfolio.pdf","pages":{"count":11,"w":2000,"h":1125}},{"id":"bluview-resort","title":"BluView Resort","workCategory":"design","category":"Academic","description":"A resort master plan at Gharam Bay, Marsa Matrouh, laid out so the sea organises the whole scheme: the hotel sits on its curve above a lagoon and marina, and the chalet bands follow the beach. The board marks the sea view from every hotel room, chalet and terrace and draws a view line from each one to the water, so nothing turns to the street. The deck runs from master plan and site plan through sea view, circulation, levels, spine and chalet types to the hotel floors, a perspective section, elevations, axonometric and renders.","image":"assets/covers/bluview-resort.webp","alt":"Aerial view of the BluView Resort along the bay","facts":{"role":"Group academic project, GR.05 - no individual roles printed","location":"Gharam Bay, Marsa Matrouh, Egypt","year":"","phase":"Design development"},"skills":["Master planning","Circulation","Chalet and room planning","Section","Elevations","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/bluview-resort.pdf","pdfName":"BluView Resort - Architectural Portfolio.pdf","pages":{"count":20,"w":2000,"h":1126}},{"id":"pocket-art-space","title":"Pocket Art Space","workCategory":"design","category":"Academic","description":"A small pavilion that opens and closes like an accordion, with the smaller unit nesting inside the larger one like a Russian doll. Closed, it measures 3.5 by 3 metres and moves on wheels or a trailer; open, it changes the space and lets natural light in. The structure is timber and the unit is meant for public parks and open squares. The deck covers the site plan, the concept and open-and-close diagrams, plans, section, north elevation and renders.","image":"assets/covers/pocket-art-space.webp","alt":"Render of the Pocket Art Space pavilion on its paved square","facts":{"role":"Group academic project, Ath02 - no individual roles printed","location":"","year":"","phase":"Design development"},"skills":["Concept design","Spatial flexibility","Plans","Section","Elevations","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/pocket-art-space.pdf","pdfName":"The Pocket Art Space - Architectural Portfolio.pdf","pages":{"count":11,"w":2000,"h":1126}},{"id":"rialto-hotel","title":"Rialto Hotel","workCategory":"design","category":"Academic","description":"A four-star hotel designed around an arcaded podium, with the street frontage carried on a colonnade and the room floors set back above it. The deck runs from exterior and interior views through form development, site plan and the full set of floor plans, to east and north elevations, two sections, drainage and structure, and isometric plans of the bedrooms and suites.","image":"assets/covers/rialto-hotel.webp","alt":"Aerial view of the Rialto Hotel and its courtyard","facts":{"role":"Group academic project, Ath02 - no individual roles printed","location":"","year":"","phase":"Design development"},"skills":["Form development","Floor plans","Elevations","Sections","Structure and drainage","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/rialto-hotel.pdf","pdfName":"Rialto Hotel - Architectural Portfolio.pdf","pages":{"count":21,"w":2000,"h":1126}},{"id":"fish-market","title":"Fish Market","workCategory":"design","category":"Academic","description":"A sustainable fish market on the waterfront, roofed by a timber shell that opens to the sky along its ridge. The deck moves from exterior views and the top view of the market interior through ground and first floor plans, elevations, sections, structure details and a structure axonometric.","image":"assets/covers/fish-market.webp","alt":"The Fish Market from the water","facts":{"role":"Group academic project, G49 - no individual roles printed","location":"","year":"","phase":"Design development"},"skills":["Floor plans","Elevations","Sections","Timber structure","Structure details","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/fish-market.pdf","pdfName":"Fish Market - Architectural Portfolio.pdf","pages":{"count":12,"w":2000,"h":1126}},{"id":"alex-edutainment-hub","title":"Alex Uni Edutainment Hub","workCategory":"design","category":"Academic","description":"An educational and entertainment hub on Abu Qir Street in Alexandria, next to the Faculty of Science and among other educational institutes. The massing starts from a simple box, carves a central courtyard and a circular cut, opens pathways to the Faculty of Engineering and Abu Qir Street, and adds circular landscaping and mashrabiya-pattern facades. The deck follows concept and massing, exploded axonometric, site plan, floor plans and parking floors, elevations, sections and renders.","image":"assets/covers/alex-edutainment-hub.webp","alt":"Aerial render of the Alex Uni Edutainment Hub","facts":{"role":"Group academic project, G44 - no individual roles printed","location":"Abu Qir Street, Alexandria, Egypt","year":"","phase":"Design development"},"skills":["Concept and massing","Floor plans","Parking planning","Elevations","Sections","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/alex-edutainment-hub.pdf","pdfName":"Alex Uni Edutainment Hub - Architectural Portfolio.pdf","pages":{"count":13,"w":2000,"h":1126}},{"id":"ai-office-building","title":"AI Office Building","workCategory":"design","category":"Academic","description":"An office building in Egypt's New Administrative Capital made of three extruded circular towers, their floors shifted so the towers shade themselves along the sun path. Bridges connect the three towers and an internal court supports passive cooling through stack ventilation, under a biophilic approach of planted roofs, green walls and planted terraces. The deck runs from concept through site and floor plans, elevations, sections and structure to environmental analysis, sun and shading, passive cooling, lighting, wind analysis and renders.","image":"assets/covers/ai-office-building.webp","alt":"Render of the AI-Enhanced Collaborative Office Building","facts":{"role":"Group academic project, Group no. 15 - no individual roles printed","location":"New Administrative Capital, Egypt","year":"","phase":"Design development"},"skills":["Concept design","Floor plans","Passive cooling","Daylight analysis","Wind analysis","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/ai-office-building.pdf","pdfName":"AI Office Building - Architectural Portfolio.pdf","pages":{"count":16,"w":2000,"h":1126}},{"id":"rest-house-zell-am-see","title":"Rest House, Zell am See","workCategory":"design","category":"Academic","description":"A lakeside rest house at Zell am See whose curved roof translates the contours of the surrounding hills into one continuous profile. The taller curve contains the glazed upper room, while the lower curve draws the same profile down over the covered parking bay on the road side. The living and dining rooms open through full-height sliding doors onto a timber deck that projects over the water to a narrow boat landing.","image":"assets/covers/rest-house-zell-am-see.webp","alt":"The Rest House at Zell am See between the forest and the lake","facts":{"role":"","location":"Zell am See, Austria","year":"2022","phase":""},"skills":["Concept study","Site planning","Floor plans","Elevations","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/rest-house-zell-am-see.pdf","pdfName":"Rest House - Zell am See.pdf","pages":{"count":10,"w":2000,"h":1340}},{"id":"al-shaya-drive-thru-facade","title":"Al-Shaya Drive Thru Facade","workCategory":"design","category":"Professional","description":"A facade design for the Al-Shaya drive-thru building, developed as an office project at WMEC in April 2026. A timber louvre screen wraps the upper floors above a band of stone-coloured piers, while the ground floor is held in full-height glazing so the drive-thru lane and the corner entrance stay open to the street. The deck runs from the night view and the daytime elevations through the street-level glazing, the entrance signage and the approach across the forecourt.","image":"assets/covers/al-shaya-drive-thru-facade.webp","alt":"The Al-Shaya drive-thru facade seen from the street","facts":{"role":"Facade design (office project, WMEC)","location":"","year":"2026","phase":"Facade design"},"skills":["Facade design","Timber louvre screen","Glazing and street frontage","Lighting","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/al-shaya-drive-thru-facade.pdf","pdfName":"Al-Shaya Drive Thru Facade - WMEC.pdf","pages":{"count":12,"w":2000,"h":1125}},{"id":"pavilion","title":"Pavilion, San Stefano","workCategory":"design","category":"Academic","description":"A pavilion at the former San Stefano tram station in Alexandria, built as three glass volumes that carry the memory of the line. One volume holds the history of the tram, one shows the parts of the tram itself, and one carries panels of art and history. Each volume takes one of the three uses, so a visitor moves from the history of the line to the objects recovered from it and then to the panels. The openings between the volumes let the three be seen at once from the square and let the visitor pass from one to the next without going back out. The deck runs from the concept and the colour studies through the ground and site plans, the four elevations, the sections, the pavilion in the square, the approaches, the three uses and the construction phases.","image":"assets/covers/pavilion.webp","alt":"The three glass volumes of the San Stefano pavilion seen from the square","facts":{"role":"Individual project","location":"San Stefano tram station, Alexandria, Egypt","year":"Third year","phase":"Concept design"},"skills":["Concept design","Programme and use","Ground and site plans","Elevations","Sections","Construction phases","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/pavilion.pdf","pdfName":"Pavilion, San Stefano - Architectural Portfolio.pdf","pages":{"count":14,"w":2000,"h":1125}},{"id":"alex-cube-student-residence","title":"Alex Cube, Student Residence","alt":"The Alex Cube student residence seen from above at the street corner","category":"Academic","workCategory":"design","description":"A student residence in Azarita, Alexandria, built as a stack of timber-clad boxes that turn around a planted courtyard. The massing studies settle the volume first; a repeated module then rotates floor by floor, so each room gains a bay that looks one way while the block keeps one face to the street. The ground floor opens the site to the court, and the first, third and fifth floors differ from the second and fourth so the block reads as layers rather than one slab. The deck runs from the module rotation and the massing studies through the ground floor, the two typical floor plans, the south and east elevations, two sections, and the studio and the courtyard in use.","facts":{"role":"Individual project","location":"Azarita, Alexandria, Egypt","year":"Third year"},"skills":["Massing and module studies","Floor plans","Elevations","Sections","Courtyard and interior design","3D visualization"],"software":[],"pdf":"pdfs/alex-cube-student-residence.pdf","pdfName":"Alex Cube, Student Residence - Architectural Portfolio.pdf","image":"assets/covers/alex-cube-student-residence.webp","gallery":[],"pages":{"count":14,"w":2000,"h":1125}},{"id":"villa-bode","title":"Villa Bode","alt":"Villa Bode seen from the pool terrace, with the garden and the glazed entrance bay","category":"Academic","workCategory":"design","description":"A family residence in Borg El Arab, Alexandria, arranged around a private garden. The entrance is marked by a tall glazed bay, a hedge screens the garden, and the covered carport stays reached from the street. The main shared rooms sit on the garden side, close to the terrace and the pool, and the stair links them to the bedrooms above. The deck follows the house from the aerial view and the landscape and roof plan through the furnished ground and first floors, the street and secondary elevations, and the environmental studies: sky radiation and seasonal wind, a sun-hours study, annual solar exposure and spatial daylight autonomy, and a modeled energy result of 87.87 kWh per square metre a year, 33% below the report baseline. It closes on the pool and pergola, the living and dining floor, and the private rooms.","facts":{"role":"Individual project","location":"Borg El Arab, Alexandria, Egypt","year":"First and second year"},"skills":["Site and landscape design","Floor plans","Elevation studies","Climate and solar analysis","Daylight and energy modelling","3D visualization"],"software":["cove.tool","Autodesk Forma"],"pdf":"pdfs/villa-bode.pdf","pdfName":"Villa Bode, Borg El Arab - Architectural Portfolio.pdf","image":"assets/covers/villa-bode.webp","gallery":[],"pages":{"count":14,"w":2000,"h":1125}},{"id":"mr-majed-facade-landscape","title":"Mr Majed, Facade & Landscape","alt":"The garden-facing facade of the house, with the raised terrace and the planted gravel court","category":"Professional","workCategory":"design","description":"A facade and landscape project for a house in Saudi Arabia, taken from the street edge through to the garden. The garden-facing facade is organised in three bays across two floors, with a raised terrace along it and a straight flight of steps rising from a pedestrian gate to the entry. The site plan sets parking in three groups along a stepped boundary wall, with a separate gate leading into the garden, where a curving stepping-stone path winds through planted islands in an open gravel court. The planting palette is the one the sheets name: bush germander, Silver Mound artemisia, lamb's ear, rosemary, 'Red Head' fountain grass and Lessing feather grass.","facts":{"role":"Individual project (freelance)","location":"Saudi Arabia","year":"2024"},"skills":["Facade design","Landscape design","Site planning","Planting palette","3D visualization"],"software":[],"pdf":"pdfs/mr-majed-facade-landscape.pdf","pdfName":"Mr Majed, Facade & Landscape - Saudi Arabia.pdf","image":"assets/covers/mr-majed-facade-landscape.webp","gallery":[],"pages":{"count":3,"w":2000,"h":1389}},{"id":"chalet-saudi-arabia","title":"Chalet, Saudi Arabia","alt":"The chalet floor plan as issued, showing the living floor and terraces of both halves","category":"Professional","workCategory":"design","description":"A private chalet in Saudi Arabia, drawn as two mirrored halves either side of a central wall, each with its own entrance from the parking at the front, its own living floor, and its own terrace. The deck carries the plan as issued, and the two proposals worked before it: a dimensioned proposal and the client’s proposed modification. The plan as issued is shown whole and then enlarged, north and south, with its room legend keyed by colour and the room names translated. The drawings carry room legends, dimension strings and room areas in square metres; the set holds no elevations, no sections and no renders, and the deck adds none.","facts":{"role":"Freelance, in a team with Eng. Abdel Mordy","location":"Saudi Arabia","year":"2024"},"skills":["Floor plans","Space planning","Room schedules and areas","Design options","Drawing coordination"],"software":[],"pdf":"pdfs/chalet-saudi-arabia.pdf","pdfName":"Chalet, Saudi Arabia - Architectural Portfolio.pdf","image":"assets/covers/chalet-saudi-arabia.webp","gallery":[],"pages":{"count":12,"w":2000,"h":1125}},{"id":"specialty-coffee-shop","title":"Specialty Coffee Shop, Development & Expansion","alt":"The proposed interior of the coffee shop in axonometric, showing the bars, the partitions and the seating","category":"Professional","workCategory":"design","description":"A specialty coffee shop in two phases. The first is the shop as it stands, issued as four as-built sheets: a cover sheet, an axonometric, the plan and a section through it. The second is the zoning and architectural planning proposal, eight pages that divide the plan into named areas, key every item of equipment from EQ01 to EQ35, and set out the roasting stages and the equipment schedule. Company work by Lamasat Aljazeera: the project and the drawings belong to the company, and the deck states the part that was mine, the architectural zoning, the furniture layout, and the distribution of the equipment on the bar.","facts":{"role":"Architectural zoning, furniture layout, and distribution of the equipment on the bar","location":"Riyadh, Saudi Arabia","projectType":"Coffee shop, company project at Lamasat Aljazeera","year":"2026"},"skills":["Architectural zoning","Furniture layout","Equipment distribution","Space planning","Drawing coordination"],"software":[],"pdf":"pdfs/specialty-coffee-shop.pdf","pdfName":"Specialty Coffee Shop, Development & Expansion - Architectural Portfolio.pdf","image":"assets/covers/specialty-coffee-shop.webp","gallery":[],"pages":{"count":14,"w":2000,"h":1125}},{"id":"gleem-bay-shade-structure","title":"Gleem Bay Shade Structure","alt":"The pier pavilion at Gleem, with the repeated shell arches over the covered walk and the sea around it","category":"Academic","workCategory":"design","description":"A shading system for the bay at Gleem, in Alexandria, drawn as one presentation board in three parts. The first is the shade structure over the pier: a form-active system of arches and tent units, with the concept, the structure diagrams in plan, perspective and elevation, the materials, and a side facade at 1:100. The second is the pier and tunnel modular shading, a light covering over the walk with curved arches springing from the deck and a tunnel mouth that turns down into the entrance. The third is the tunnel covering over the road: a bulk structure of reinforced concrete slab, steel beams and V-shaped columns, with its own materials and a section at 1:200. Academic group project, third year. The deck states the part that was mine: the shade structure concept as part of the group, the selection of the structural system, the modelling, the Revit families, and the master-shot render.","facts":{"role":"Group concept, structural system selection, modelling, Revit families, and the master-shot render","location":"Gleem, Alexandria, Egypt","year":"Third year"},"skills":["Concept design","Structural system selection","Modelling","Revit family creation","Rendering","Presentation board"],"software":["Revit"],"pdf":"pdfs/gleem-bay-shade-structure.pdf","pdfName":"Gleem Bay Shade Structure, Gleem, Alexandria - Architectural Portfolio.pdf","image":"assets/covers/gleem-bay-shade-structure.webp","gallery":[],"pages":{"count":15,"w":2000,"h":1125}},{"id":"facade-colour-scheme","title":"Facade Colour Scheme","alt":"The approved facade colour scheme in axonometric, the raised and recessed planes read in the four colours","category":"Professional","workCategory":"design","description":"A facade colour scheme for a private client, worked entirely through colour. The building was modelled and rendered first, and the colour work came after it. The facade composition is read in raised and recessed planes through colour alone: no projections were added and nothing was built out. Three proposals were made, and the one the client approved is shown here. The deck carries that proposal, the four colours with their codes, the axonometric of each corner, and three elevations: the front with the entrance, and two further sides. The material is what the file holds, and the deck adds no drawings the file does not have.","facts":{"role":"Modelling and rendering the building, then the facade formation and colour selection with the codes, three proposals","projectType":"Facade colour scheme, freelance","year":"2025"},"skills":["3D modelling","Rendering","Facade composition","Colour selection","Colour specification"],"software":[],"pdf":"pdfs/facade-colour-scheme.pdf","pdfName":"Facade Colour Scheme - Architectural Portfolio.pdf","image":"assets/covers/facade-colour-scheme.webp","gallery":[],"pages":{"count":10,"w":2000,"h":1125}}],"services":[["Architectural design and space planning","Develop layouts around the brief, the site, and how people will use the space."],["Revit modeling and BIM","Build usable models for drawing production and coordination with project teams."],["Technical drawings and shop drawings","Document design decisions in drawings that teams can review and work from."],["3D visualization and rendering","Review spatial and material choices before committing to the design."],["Facade design and development","Develop the building envelope around openings, materials, and the overall composition."],["Interior design and presentation drawings","Communicate interior layouts and design options through drawings and presentation material."]],"faqs":[["What services can I request?","You can discuss architectural design, space planning, facade and interior design, Revit and BIM, technical drafting, and 3D visualization."],["Where do you work?","I work with clients and teams in Egypt and the Gulf, particularly Saudi Arabia and Kuwait."],["Can you help with an existing Revit model?","Share the model version, current stage, and required output so we can assess the scope."],["What should I send in the first message?","Send the project type, location, required deliverables, and deadline. Include available plans, models, or references if relevant."],["How do I request a quotation?","Send your brief on WhatsApp. The quotation depends on the scope and required deliverables. Ask for a quote in EGP if that is your preferred currency."],["How are revisions handled?","We can confirm the review stages and revision scope with the deliverables before starting."]]}</script>
+<script type="application/json" id="portfolio-data">{"workCategories":[{"id":"design","name":"Design"},{"id":"visualization","name":"Visualization"},{"id":"working","name":"Working drawings"},{"id":"family","name":"Family creation"}],"name":"Abdullah Essam","role":"Architect","region":"Egypt · Saudi Arabia · Kuwait","intro":"Architectural design, BIM & Revit, technical documentation, and 3D visualization.","proof":"Experience with a Kuwaiti engineering consultancy and freelance architecture work across the Gulf.","bio":"I’m an architect working across design, Revit modeling, construction documentation, and 3D visualization. My experience includes working with a Kuwaiti engineering consultancy and supporting clients and offices in the Gulf through freelance architecture work.","tools":"I’ve collaborated with project teams through Autodesk Construction Cloud (ACC).","whatsapp":"","message":"Hi Abdullah, I’d like to discuss an architecture project. Can I share the brief?","email":"","linkedin":"","socials":"","privacy":"","terms":"","hero":"","heroAlt":"","cv":"","projects":[{"id":"matrouh-oasis-graduation-project","title":"Matrouh Oasis","alt":"The oasis in aerial view, the buildings along the agricultural valley with the terraces, greenhouses and solar fields around them","category":"Academic","workCategory":"design","description":"A graduation project for a centre for agritech, agricultural investment and eco-tourism in the eastern sector of Marsa Matrouh, on the desert edge of the coast. The deck runs from site and context through design development to the architectural drawings: the site plan, the research and manufacturing level and the entrance and mezzanine level, the exploded axonometric, the elevations and sections, the structural strategy, the facade and climate response, the water systems, the agricultural technologies and the crop suitability, the planting palette, and the visitor experience from the arrival and the promenade to the agricultural discovery and the learning spaces. Individual graduation project, Alexandria University, Faculty of Fine Arts, Architecture Department, 2026, supervised by Dr. Hoda Gaber with teaching assistant Doaa Abaza.","facts":{"role":"Individual graduation project, design and drawings","location":"Eastern Sector of Marsa Matrouh, Egypt","projectType":"Graduation project, Alexandria University, Faculty of Fine Arts","year":"2026"},"skills":["Site analysis","Master planning","Program zoning","Architectural drawings","Structural strategy","Water and agricultural systems"],"software":[],"pdf":"pdfs/matrouh-oasis.pdf","pdfName":"Matrouh Oasis - Architecture Portfolio 2026.pdf","image":"assets/covers/matrouh-oasis-graduation-project.webp","gallery":[],"pages":{"count":31,"w":2000,"h":1125}},{"id":"360-cafe","title":"360 Cafe","alt":"The circular cafe pavilion offshore in aerial view, its terrace ring and the three bridges linking it to the curved promenade","category":"Academic","workCategory":"design","description":"A circular cafe pavilion set just offshore in the Eastern Sector of Marsa Matrouh, reached from a curved promenade along the water edge by three bridges that fan out towards the plan. The deck runs from the project context and the pavilion position in the waterfront master plan through the site and ground plans, the south and north elevations and section 1-1, and the structural and material system: radial steel columns and ring beams under a shallow roof, a sloped palm-leaf ceiling around the aluminium-framed skylight, wood-plastic composite deck and cladding, a glass balustrade, and a microcement finish on the round bar counter. It closes with the rendered views: the arrival across the water, the outdoor seating terrace, the waterfront dining ring, and the central bar under the radial skylight. Academic studio project, G.5-A, Alexandria University, Faculty of Fine Arts, Architecture Department, 2026.","facts":{"role":"","location":"Eastern Sector, Marsa Matrouh, Egypt","projectType":"Academic studio project, G.5-A, Alexandria University, Faculty of Fine Arts","year":"2026"},"skills":["Circular planning","Site and promenade planning","Plans, elevations and sections","Structural and material systems","Visualisation"],"software":[],"pdf":"pdfs/360-cafe.pdf","pdfName":"360 Cafe - Architectural Portfolio.pdf","image":"assets/covers/360-cafe.webp","gallery":[],"pages":{"count":8,"w":2000,"h":1250}},{"id":"san-stefano-apartment","title":"San Stefano Apartment","alt":"The kitchen and the large bathroom as designed, the joinery, the worktop and the finishes in place","category":"Professional","workCategory":"design","description":"A complete interior fit-out for an apartment in San Stefano, Alexandria, carried from the furniture plan through the kitchen, both bathrooms, the entrance joinery, the paint and the technical drawings. The deck holds the furniture plan for every room with its furniture table, the axonometric of the flat, the entrance unit in section and in three views, the kitchen and both bathrooms in plan, in view from above and in rendered views, the paint proposal with its schedule, and the technical drawings: air conditioning distribution, lighting and power circuits, water supply and drainage, with the electrical and the kitchen and window schedules. The work was done through NO NAME, Architecture & Engineering Studio, with the design and the documentation on my side and my partner on site.","facts":{"role":"Interior fit-out: design and documentation, through NO NAME, Architecture & Engineering Studio","location":"San Stefano, Alexandria, Egypt","projectType":"Apartment interior fit-out, professional","year":"2026"},"skills":["Furniture planning","Joinery design","Kitchen and bathroom design","Colour and finishes","Technical drawings","Schedules and quantity takeoff"],"software":[],"pdf":"pdfs/san-stefano-apartment.pdf","pdfName":"San Stefano Apartment - Architectural Portfolio.pdf","image":"assets/covers/san-stefano-apartment.webp","gallery":[],"pages":{"count":21,"w":2000,"h":1125}},{"id":"high-school","title":"High School","workCategory":"design","category":"Academic","description":"A high school planned as four teaching wings around a sequence of courts, so classrooms open onto shaded outdoor space instead of a single loaded corridor. The wings step in plan and section to break up the mass, and the elevations pair an ivory mineral finish with champagne-toned fins, bronze openwork screens and blue-grey glazing. The deck runs from site analysis and form development through the campus site plan, floor plans, elevations and sections to the entrance forecourt and classroom interiors.","image":"assets/covers/high-school.webp","alt":"Aerial view of the High School campus with its four teaching wings and courtyards","facts":{"role":"","location":"","year":"","phase":"Design development"},"skills":["Site planning","Form development","Floor plans","Elevations and materials","Sections","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/high-school.pdf","pdfName":"High School - Architectural Portfolio.pdf","pages":{"count":11,"w":2000,"h":1125}},{"id":"bluview-resort","title":"BluView Resort","workCategory":"design","category":"Academic","description":"A resort master plan at Gharam Bay, Marsa Matrouh, laid out so the sea organises the whole scheme: the hotel sits on its curve above a lagoon and marina, and the chalet bands follow the beach. The board marks the sea view from every hotel room, chalet and terrace and draws a view line from each one to the water, so nothing turns to the street. The deck runs from master plan and site plan through sea view, circulation, levels, spine and chalet types to the hotel floors, a perspective section, elevations, axonometric and renders.","image":"assets/covers/bluview-resort.webp","alt":"Aerial view of the BluView Resort along the bay","facts":{"role":"Group academic project, GR.05 - no individual roles printed","location":"Gharam Bay, Marsa Matrouh, Egypt","year":"","phase":"Design development"},"skills":["Master planning","Circulation","Chalet and room planning","Section","Elevations","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/bluview-resort.pdf","pdfName":"BluView Resort - Architectural Portfolio.pdf","pages":{"count":20,"w":2000,"h":1126}},{"id":"pocket-art-space","title":"Pocket Art Space","workCategory":"design","category":"Academic","description":"A small pavilion that opens and closes like an accordion, with the smaller unit nesting inside the larger one like a Russian doll. Closed, it measures 3.5 by 3 metres and moves on wheels or a trailer; open, it changes the space and lets natural light in. The structure is timber and the unit is meant for public parks and open squares. The deck covers the site plan, the concept and open-and-close diagrams, plans, section, north elevation and renders.","image":"assets/covers/pocket-art-space.webp","alt":"Render of the Pocket Art Space pavilion on its paved square","facts":{"role":"Group academic project, Ath02 - no individual roles printed","location":"","year":"","phase":"Design development"},"skills":["Concept design","Spatial flexibility","Plans","Section","Elevations","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/pocket-art-space.pdf","pdfName":"The Pocket Art Space - Architectural Portfolio.pdf","pages":{"count":11,"w":2000,"h":1126}},{"id":"rialto-hotel","title":"Rialto Hotel","workCategory":"design","category":"Academic","description":"A four-star hotel designed around an arcaded podium, with the street frontage carried on a colonnade and the room floors set back above it. The deck runs from exterior and interior views through form development, site plan and the full set of floor plans, to east and north elevations, two sections, drainage and structure, and isometric plans of the bedrooms and suites.","image":"assets/covers/rialto-hotel.webp","alt":"Aerial view of the Rialto Hotel and its courtyard","facts":{"role":"Group academic project, Ath02 - no individual roles printed","location":"","year":"","phase":"Design development"},"skills":["Form development","Floor plans","Elevations","Sections","Structure and drainage","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/rialto-hotel.pdf","pdfName":"Rialto Hotel - Architectural Portfolio.pdf","pages":{"count":21,"w":2000,"h":1126}},{"id":"fish-market","title":"Fish Market","workCategory":"design","category":"Academic","description":"A sustainable fish market on the waterfront, roofed by a timber shell that opens to the sky along its ridge. The deck moves from exterior views and the top view of the market interior through ground and first floor plans, elevations, sections, structure details and a structure axonometric.","image":"assets/covers/fish-market.webp","alt":"The Fish Market from the water","facts":{"role":"Group academic project, G49 - no individual roles printed","location":"","year":"","phase":"Design development"},"skills":["Floor plans","Elevations","Sections","Timber structure","Structure details","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/fish-market.pdf","pdfName":"Fish Market - Architectural Portfolio.pdf","pages":{"count":12,"w":2000,"h":1126}},{"id":"alex-edutainment-hub","title":"Alex Uni Edutainment Hub","workCategory":"design","category":"Academic","description":"An educational and entertainment hub on Abu Qir Street in Alexandria, next to the Faculty of Science and among other educational institutes. The massing starts from a simple box, carves a central courtyard and a circular cut, opens pathways to the Faculty of Engineering and Abu Qir Street, and adds circular landscaping and mashrabiya-pattern facades. The deck follows concept and massing, exploded axonometric, site plan, floor plans and parking floors, elevations, sections and renders.","image":"assets/covers/alex-edutainment-hub.webp","alt":"Aerial render of the Alex Uni Edutainment Hub","facts":{"role":"Group academic project, G44 - no individual roles printed","location":"Abu Qir Street, Alexandria, Egypt","year":"","phase":"Design development"},"skills":["Concept and massing","Floor plans","Parking planning","Elevations","Sections","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/alex-edutainment-hub.pdf","pdfName":"Alex Uni Edutainment Hub - Architectural Portfolio.pdf","pages":{"count":13,"w":2000,"h":1126}},{"id":"ai-office-building","title":"AI Office Building","workCategory":"design","category":"Academic","description":"An office building in Egypt's New Administrative Capital made of three extruded circular towers, their floors shifted so the towers shade themselves along the sun path. Bridges connect the three towers and an internal court supports passive cooling through stack ventilation, under a biophilic approach of planted roofs, green walls and planted terraces. The deck runs from concept through site and floor plans, elevations, sections and structure to environmental analysis, sun and shading, passive cooling, lighting, wind analysis and renders.","image":"assets/covers/ai-office-building.webp","alt":"Render of the AI-Enhanced Collaborative Office Building","facts":{"role":"Group academic project, Group no. 15 - no individual roles printed","location":"New Administrative Capital, Egypt","year":"","phase":"Design development"},"skills":["Concept design","Floor plans","Passive cooling","Daylight analysis","Wind analysis","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/ai-office-building.pdf","pdfName":"AI Office Building - Architectural Portfolio.pdf","pages":{"count":16,"w":2000,"h":1126}},{"id":"rest-house-zell-am-see","title":"Rest House, Zell am See","workCategory":"design","category":"Academic","description":"A lakeside rest house at Zell am See whose curved roof translates the contours of the surrounding hills into one continuous profile. The taller curve contains the glazed upper room, while the lower curve draws the same profile down over the covered parking bay on the road side. The living and dining rooms open through full-height sliding doors onto a timber deck that projects over the water to a narrow boat landing.","image":"assets/covers/rest-house-zell-am-see.webp","alt":"The Rest House at Zell am See between the forest and the lake","facts":{"role":"","location":"Zell am See, Austria","year":"2022","phase":""},"skills":["Concept study","Site planning","Floor plans","Elevations","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/rest-house-zell-am-see.pdf","pdfName":"Rest House - Zell am See.pdf","pages":{"count":10,"w":2000,"h":1340}},{"id":"al-shaya-drive-thru-facade","title":"Al-Shaya Drive Thru Facade","workCategory":"design","category":"Professional","description":"A facade design for the Al-Shaya drive-thru building, developed as an office project at WMEC in April 2026. A timber louvre screen wraps the upper floors above a band of stone-coloured piers, while the ground floor is held in full-height glazing so the drive-thru lane and the corner entrance stay open to the street. The deck runs from the night view and the daytime elevations through the street-level glazing, the entrance signage and the approach across the forecourt.","image":"assets/covers/al-shaya-drive-thru-facade.webp","alt":"The Al-Shaya drive-thru facade seen from the street","facts":{"role":"Facade design (office project, WMEC)","location":"","year":"2026","phase":"Facade design"},"skills":["Facade design","Timber louvre screen","Glazing and street frontage","Lighting","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/al-shaya-drive-thru-facade.pdf","pdfName":"Al-Shaya Drive Thru Facade - WMEC.pdf","pages":{"count":12,"w":2000,"h":1125}},{"id":"pavilion","title":"Pavilion, San Stefano","workCategory":"design","category":"Academic","description":"A pavilion at the former San Stefano tram station in Alexandria, built as three glass volumes that carry the memory of the line. One volume holds the history of the tram, one shows the parts of the tram itself, and one carries panels of art and history. Each volume takes one of the three uses, so a visitor moves from the history of the line to the objects recovered from it and then to the panels. The openings between the volumes let the three be seen at once from the square and let the visitor pass from one to the next without going back out. The deck runs from the concept and the colour studies through the ground and site plans, the four elevations, the sections, the pavilion in the square, the approaches, the three uses and the construction phases.","image":"assets/covers/pavilion.webp","alt":"The three glass volumes of the San Stefano pavilion seen from the square","facts":{"role":"Individual project","location":"San Stefano tram station, Alexandria, Egypt","year":"Third year","phase":"Concept design"},"skills":["Concept design","Programme and use","Ground and site plans","Elevations","Sections","Construction phases","3D visualization"],"software":[],"gallery":[],"pdf":"pdfs/pavilion.pdf","pdfName":"Pavilion, San Stefano - Architectural Portfolio.pdf","pages":{"count":14,"w":2000,"h":1125}},{"id":"alex-cube-student-residence","title":"Alex Cube, Student Residence","alt":"The Alex Cube student residence seen from above at the street corner","category":"Academic","workCategory":"design","description":"A student residence in Azarita, Alexandria, built as a stack of timber-clad boxes that turn around a planted courtyard. The massing studies settle the volume first; a repeated module then rotates floor by floor, so each room gains a bay that looks one way while the block keeps one face to the street. The ground floor opens the site to the court, and the first, third and fifth floors differ from the second and fourth so the block reads as layers rather than one slab. The deck runs from the module rotation and the massing studies through the ground floor, the two typical floor plans, the south and east elevations, two sections, and the studio and the courtyard in use.","facts":{"role":"Individual project","location":"Azarita, Alexandria, Egypt","year":"Third year"},"skills":["Massing and module studies","Floor plans","Elevations","Sections","Courtyard and interior design","3D visualization"],"software":[],"pdf":"pdfs/alex-cube-student-residence.pdf","pdfName":"Alex Cube, Student Residence - Architectural Portfolio.pdf","image":"assets/covers/alex-cube-student-residence.webp","gallery":[],"pages":{"count":14,"w":2000,"h":1125}},{"id":"villa-bode","title":"Villa Bode","alt":"Villa Bode seen from the pool terrace, with the garden and the glazed entrance bay","category":"Academic","workCategory":"design","description":"A family residence in Borg El Arab, Alexandria, arranged around a private garden. The entrance is marked by a tall glazed bay, a hedge screens the garden, and the covered carport stays reached from the street. The main shared rooms sit on the garden side, close to the terrace and the pool, and the stair links them to the bedrooms above. The deck follows the house from the aerial view and the landscape and roof plan through the furnished ground and first floors, the street and secondary elevations, and the environmental studies: sky radiation and seasonal wind, a sun-hours study, annual solar exposure and spatial daylight autonomy, and a modeled energy result of 87.87 kWh per square metre a year, 33% below the report baseline. It closes on the pool and pergola, the living and dining floor, and the private rooms.","facts":{"role":"Individual project","location":"Borg El Arab, Alexandria, Egypt","year":"First and second year"},"skills":["Site and landscape design","Floor plans","Elevation studies","Climate and solar analysis","Daylight and energy modelling","3D visualization"],"software":["cove.tool","Autodesk Forma"],"pdf":"pdfs/villa-bode.pdf","pdfName":"Villa Bode, Borg El Arab - Architectural Portfolio.pdf","image":"assets/covers/villa-bode.webp","gallery":[],"pages":{"count":14,"w":2000,"h":1125}},{"id":"mr-majed-facade-landscape","title":"Mr Majed, Facade & Landscape","alt":"The garden-facing facade of the house, with the raised terrace and the planted gravel court","category":"Professional","workCategory":"design","description":"A facade and landscape project for a house in Saudi Arabia, taken from the street edge through to the garden. The garden-facing facade is organised in three bays across two floors, with a raised terrace along it and a straight flight of steps rising from a pedestrian gate to the entry. The site plan sets parking in three groups along a stepped boundary wall, with a separate gate leading into the garden, where a curving stepping-stone path winds through planted islands in an open gravel court. The planting palette is the one the sheets name: bush germander, Silver Mound artemisia, lamb's ear, rosemary, 'Red Head' fountain grass and Lessing feather grass.","facts":{"role":"Individual project (freelance)","location":"Saudi Arabia","year":"2024"},"skills":["Facade design","Landscape design","Site planning","Planting palette","3D visualization"],"software":[],"pdf":"pdfs/mr-majed-facade-landscape.pdf","pdfName":"Mr Majed, Facade & Landscape - Saudi Arabia.pdf","image":"assets/covers/mr-majed-facade-landscape.webp","gallery":[],"pages":{"count":3,"w":2000,"h":1389}},{"id":"chalet-saudi-arabia","title":"Chalet, Saudi Arabia","alt":"The chalet floor plan as issued, showing the living floor and terraces of both halves","category":"Professional","workCategory":"design","description":"A private chalet in Saudi Arabia, drawn as two mirrored halves either side of a central wall, each with its own entrance from the parking at the front, its own living floor, and its own terrace. The deck carries the plan as issued, and the two proposals worked before it: a dimensioned proposal and the client’s proposed modification. The plan as issued is shown whole and then enlarged, north and south, with its room legend keyed by colour and the room names translated. The drawings carry room legends, dimension strings and room areas in square metres; the set holds no elevations, no sections and no renders, and the deck adds none.","facts":{"role":"Freelance, in a team with Eng. Abdel Mordy","location":"Saudi Arabia","year":"2024"},"skills":["Floor plans","Space planning","Room schedules and areas","Design options","Drawing coordination"],"software":[],"pdf":"pdfs/chalet-saudi-arabia.pdf","pdfName":"Chalet, Saudi Arabia - Architectural Portfolio.pdf","image":"assets/covers/chalet-saudi-arabia.webp","gallery":[],"pages":{"count":12,"w":2000,"h":1125}},{"id":"specialty-coffee-shop","title":"Specialty Coffee Shop, Development & Expansion","alt":"The proposed interior of the coffee shop in axonometric, showing the bars, the partitions and the seating","category":"Professional","workCategory":"design","description":"A specialty coffee shop in two phases. The first is the shop as it stands, issued as four as-built sheets: a cover sheet, an axonometric, the plan and a section through it. The second is the zoning and architectural planning proposal, eight pages that divide the plan into named areas, key every item of equipment from EQ01 to EQ35, and set out the roasting stages and the equipment schedule. Company work by Lamasat Aljazeera: the project and the drawings belong to the company, and the deck states the part that was mine, the architectural zoning, the furniture layout, and the distribution of the equipment on the bar.","facts":{"role":"Architectural zoning, furniture layout, and distribution of the equipment on the bar","location":"Riyadh, Saudi Arabia","projectType":"Coffee shop, company project at Lamasat Aljazeera","year":"2026"},"skills":["Architectural zoning","Furniture layout","Equipment distribution","Space planning","Drawing coordination"],"software":[],"pdf":"pdfs/specialty-coffee-shop.pdf","pdfName":"Specialty Coffee Shop, Development & Expansion - Architectural Portfolio.pdf","image":"assets/covers/specialty-coffee-shop.webp","gallery":[],"pages":{"count":14,"w":2000,"h":1125}},{"id":"gleem-bay-shade-structure","title":"Gleem Bay Shade Structure","alt":"The pier pavilion at Gleem, with the repeated shell arches over the covered walk and the sea around it","category":"Academic","workCategory":"design","description":"A shading system for the bay at Gleem, in Alexandria, drawn as one presentation board in three parts. The first is the shade structure over the pier: a form-active system of arches and tent units, with the concept, the structure diagrams in plan, perspective and elevation, the materials, and a side facade at 1:100. The second is the pier and tunnel modular shading, a light covering over the walk with curved arches springing from the deck and a tunnel mouth that turns down into the entrance. The third is the tunnel covering over the road: a bulk structure of reinforced concrete slab, steel beams and V-shaped columns, with its own materials and a section at 1:200. Academic group project, third year. The deck states the part that was mine: the shade structure concept as part of the group, the selection of the structural system, the modelling, the Revit families, and the master-shot render.","facts":{"role":"Group concept, structural system selection, modelling, Revit families, and the master-shot render","location":"Gleem, Alexandria, Egypt","year":"Third year"},"skills":["Concept design","Structural system selection","Modelling","Revit family creation","Rendering","Presentation board"],"software":["Revit"],"pdf":"pdfs/gleem-bay-shade-structure.pdf","pdfName":"Gleem Bay Shade Structure, Gleem, Alexandria - Architectural Portfolio.pdf","image":"assets/covers/gleem-bay-shade-structure.webp","gallery":[],"pages":{"count":15,"w":2000,"h":1125}},{"id":"facade-colour-scheme","title":"Facade Colour Scheme","alt":"The approved facade colour scheme in axonometric, the raised and recessed planes read in the four colours","category":"Professional","workCategory":"design","description":"A facade colour scheme for a private client, worked entirely through colour. The building was modelled and rendered first, and the colour work came after it. The facade composition is read in raised and recessed planes through colour alone: no projections were added and nothing was built out. Three proposals were made, and the one the client approved is shown here. The deck carries that proposal, the four colours with their codes, the axonometric of each corner, and three elevations: the front with the entrance, and two further sides. The material is what the file holds, and the deck adds no drawings the file does not have.","facts":{"role":"Modelling and rendering the building, then the facade formation and colour selection with the codes, three proposals","projectType":"Facade colour scheme, freelance","year":"2025"},"skills":["3D modelling","Rendering","Facade composition","Colour selection","Colour specification"],"software":[],"pdf":"pdfs/facade-colour-scheme.pdf","pdfName":"Facade Colour Scheme - Architectural Portfolio.pdf","image":"assets/covers/facade-colour-scheme.webp","gallery":[],"pages":{"count":10,"w":2000,"h":1125}}],"services":[["Architectural design and space planning","Develop layouts around the brief, the site, and how people will use the space."],["Revit modeling and BIM","Build usable models for drawing production and coordination with project teams."],["Technical drawings and shop drawings","Document design decisions in drawings that teams can review and work from."],["3D visualization and rendering","Review spatial and material choices before committing to the design."],["Facade design and development","Develop the building envelope around openings, materials, and the overall composition."],["Interior design and presentation drawings","Communicate interior layouts and design options through drawings and presentation material."]],"faqs":[["What services can I request?","You can discuss architectural design, space planning, facade and interior design, Revit and BIM, technical drafting, and 3D visualization."],["Where do you work?","I work with clients and teams in Egypt and the Gulf, particularly Saudi Arabia and Kuwait."],["Can you help with an existing Revit model?","Share the model version, current stage, and required output so we can assess the scope."],["What should I send in the first message?","Send the project type, location, required deliverables, and deadline. Include available plans, models, or references if relevant."],["How do I request a quotation?","Send your brief on WhatsApp. The quotation depends on the scope and required deliverables. Ask for a quote in EGP if that is your preferred currency."],["How are revisions handled?","We can confirm the review stages and revision scope with the deliverables before starting."]]}</script>
 <!-- PDF.js and embedded resource license notices
 
 LICENSE
@@ -7062,7 +7261,68 @@ if (ownerMode) {
     });
   }
 
-  function exportHTML(data, editable) {
+    /* The public page shows a project deck as the pre-rendered page images the live site
+     already uses (pages/<slug>/NN.webp). The 2.9 MB PDF engine stays in this editor for
+     previews and is dropped from the public export only when every project has page
+     images; a project without them keeps the engine so its deck still renders. */
+  function useDeckImages(copy, data) {
+    const script = find("#public-script", copy);
+    if (!script) return false;
+    const map = {};
+    const projects = data.projects || [];
+    const incomplete = projects.some(project => project.pdf && !(project.pages && project.pages.count));
+    if (incomplete || !projects.some(project => project.pdf)) return false;
+    projects.forEach(project => {
+      if (project.pdf && project.pages && project.pages.count) {
+        map[project.pdf] = {count:project.pages.count, w:project.pages.w, h:project.pages.h};
+      }
+    });
+    if (!Object.keys(map).length) return false;
+    const source = script.textContent;
+    const call = "projectPdfScroll.open(project.pdf, title);";
+    if (source.indexOf(call) < 0) return false;
+    const helpers = [
+      "var DECK_PAGES = " + JSON.stringify(map).replaceAll("<", "\\u003c") + ";",
+      "function deckPageBase(pdfPath) {",
+      "  return pdfPath.replace(/^pdfs\\//, \"pages/\").replace(/\\.pdf$/i, \"\");",
+      "}",
+      "function renderDeckPages(project, title) {",
+      "  const container = find(\"#project-pdf-scroll\");",
+      "  container.removeAttribute(\"data-pdf-state\");",
+      "  const pages = DECK_PAGES[project.pdf];",
+      "  if (!project.pdf || !pages) { container.replaceChildren(); return; }",
+      "  const base = deckPageBase(project.pdf);",
+      "  const width = pages.w || 2000;",
+      "  const height = pages.h || 1125;",
+      "  const stack = [];",
+      "  for (let index = 1; index <= pages.count; index += 1) {",
+      "    const figure = element(\"figure\", \"deck-page\");",
+      "    const image = element(\"img\");",
+      "    image.src = base + \"/\" + String(index).padStart(2, \"0\") + \".webp\";",
+      "    image.alt = title + \" deck, page \" + index + \" of \" + pages.count;",
+      "    image.width = width;",
+      "    image.height = height;",
+      "    image.decoding = \"async\";",
+      "    if (index <= 2) image.fetchPriority = \"high\";",
+      "    else image.loading = \"lazy\";",
+      "    figure.append(image);",
+      "    stack.push(figure);",
+      "  }",
+      "  container.replaceChildren(...stack);",
+      "}"
+    ].join("\n");
+    script.textContent = helpers + "\n" + source.replace(call, "renderDeckPages(project, title);");
+    return true;
+  }
+
+  /* Page counts come from the published build; keep them on every save so the deck
+     images stay wired and the export does not lose them. */
+  function savedPagesFor(id) {
+    const saved = (portfolio.projects || []).find(project => project.id === id);
+    return saved && saved.pages ? saved.pages : undefined;
+  }
+
+function exportHTML(data, editable) {
     const copy = document.documentElement.cloneNode(true);
     copy.dataset.editor = String(editable);
     atsCV.cleanExport(copy,editable);
@@ -7134,6 +7394,7 @@ if (ownerMode) {
       const publicData = JSON.parse(data.textContent);
       publicData.projects = publicData.projects.filter(project => project.title && hasProjectContent(project));
       data.textContent = JSON.stringify(publicData).replaceAll("<", "\\u003c");
+      if (useDeckImages(copy, publicData)) find("#project-pdf-engine", copy)?.remove();
     }
     const file = new Blob(["<!doctype html>\n", copy.outerHTML], {type:"text/html;charset=utf-8"});
     downloadFile(file, editable ? "abdullah-essam-editable-v12.html" : "index.html");
@@ -7162,7 +7423,7 @@ if (ownerMode) {
   const projectImageTypes = ["image/jpeg","image/png","image/webp"];
   async function readProject(row) {
     return {
-        id:row.id, title:row.title.value.trim(), category:row.category.value.trim(),
+        id:row.id, pages:savedPagesFor(row.id), title:row.title.value.trim(), category:row.category.value.trim(),
         workCategory:row.workCategory.value,
         skills:[...new Set(row.skills.value.split("\n").map(skill => skill.trim()).filter(Boolean))],
         software:softwareNames(row.software.value.split("\n")),
@@ -7441,8 +7702,8 @@ if (ownerMode) {
     function refreshTokenState() {
       var t = token();
       state.textContent = t
-        ? "Token saved in this browser (" + t.slice(0, 4) + "\u2026" + t.slice(-4) + ")."
-        : "No token yet. Paste your GitHub token and press Save token.";
+        ? "Token saved in this browser."
+        : "No token yet. Paste your GitHub token and press Use this token.";
       input.value = "";
       input.placeholder = t ? "Token saved \u2014 paste a new one to replace it" : "GitHub token (ghp_\u2026)";
     }
@@ -7489,6 +7750,335 @@ if (ownerMode) {
     document.addEventListener("DOMContentLoaded", buildPanel);
   } else {
     buildPanel();
+  }
+})();
+
+</script>
+<script class="owner" id="editor-shell">
+/* Editor shell: one visible save step, a saved / not-saved state, and a readable editor.
+   It changes nothing about how saving works: the Save button presses the same publish
+   control that writes index.html and admin.html to the repo through the GitHub API. */
+(function () {
+  "use strict";
+
+  var TOKEN_KEY = "portfolio-admin-token";
+  var LAST_KEY = "portfolio-last-publish";
+
+  var form = null;
+  var publishBtn = null;
+  var publishStatus = null;
+  var stateEl = null;
+  var stateText = null;
+  var stateBottom = null;
+
+  var dirty = false;
+  var saving = false;
+  var previewPending = false;
+  var firstSync = true;
+  var cardBusy = false;
+  var lastCardCount = -1;
+  var indexTimer = 0;
+
+  function byId(id) { return document.getElementById(id); }
+
+  function token() {
+    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function lastSaved() {
+    try { return localStorage.getItem(LAST_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function stamp() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, "0"); }
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " \u00b7 " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function setState(kind, text) {
+    if (stateEl) stateEl.dataset.state = kind;
+    if (stateText) stateText.textContent = text;
+    if (stateBottom) stateBottom.textContent = text;
+  }
+
+  function refreshState() {
+    if (saving) return;
+    if (dirty) { setState("dirty", "Not saved yet \u2014 press Save & publish"); return; }
+    var last = lastSaved();
+    setState("clean", last ? "Saved \u00b7 last save " + last : "No changes yet");
+  }
+
+  function markDirty() {
+    if (saving || dirty) return;
+    dirty = true;
+    refreshState();
+  }
+
+  function openConnection(message) {
+    var section = byId("editor-section-connection");
+    if (section) {
+      section.scrollIntoView({ block: "start" });
+      section.classList.add("needs-token");
+    }
+    var input = byId("github-token-input");
+    if (input) setTimeout(function () { input.focus(); }, 350);
+    setState("error", message);
+  }
+
+  function save() {
+    if (!token()) {
+      openConnection("Add your GitHub token in section 1 first \u2014 that is the one-time setup for saving.");
+      return;
+    }
+    if (form && typeof form.reportValidity === "function" && !form.reportValidity()) {
+      setState("error", "Fill the highlighted fields, then press Save & publish again");
+      return;
+    }
+    saving = true;
+    setState("saving", "Saving to the live site\u2026");
+    if (publishBtn) {
+      publishBtn.click();
+    } else {
+      saving = false;
+      setState("error", "The save control did not load. Reload the page and try again.");
+    }
+  }
+
+  function preview() {
+    var button = form && form.querySelector('button[type="submit"][value="preview"]');
+    if (!button) return;
+    previewPending = true;
+    form.requestSubmit(button);
+  }
+
+  function showPreviewToast() {
+    if (byId("preview-toast")) return;
+    var toast = document.createElement("div");
+    toast.id = "preview-toast";
+    toast.className = "editor-preview-toast";
+    toast.setAttribute("role", "status");
+    var text = document.createElement("p");
+    text.className = "body-6";
+    text.textContent = "Preview only \u2014 nothing is saved. The live site is unchanged.";
+    var back = document.createElement("a");
+    back.className = "button primary button-md";
+    back.href = "#editor";
+    back.textContent = "Back to editing";
+    back.addEventListener("click", function () { toast.remove(); });
+    toast.append(text, back);
+    document.body.append(toast);
+  }
+
+  function projectCards() {
+    return Array.prototype.slice.call(document.querySelectorAll("#project-fields > fieldset"));
+  }
+
+  function titleOf(card) {
+    var input = card.querySelector('input[name="title"]');
+    var value = input && input.value ? input.value.trim() : "";
+    return value || "Untitled project";
+  }
+
+  function prepareCards() {
+    projectCards().forEach(function (card) {
+      if (card.dataset.collapsible === "1") return;
+      card.dataset.collapsible = "1";
+      var body = document.createElement("div");
+      body.className = "project-card-body";
+      Array.prototype.slice.call(card.children).forEach(function (node) {
+        if (node.tagName === "LEGEND") return;
+        body.appendChild(node);
+      });
+      card.appendChild(body);
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "button button-md project-card-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = "Open fields";
+      toggle.addEventListener("click", function () {
+        setOpen(card, toggle.getAttribute("aria-expanded") !== "true");
+      });
+      card.insertBefore(toggle, body);
+    });
+  }
+
+  function setOpen(card, open) {
+    var body = card.querySelector(".project-card-body");
+    var toggle = card.querySelector(".project-card-toggle");
+    if (!body || !toggle) return;
+    body.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close fields" : "Open fields";
+    card.classList.toggle("is-open", open);
+  }
+
+  function buildProjectIndex() {
+    var list = byId("project-index");
+    var count = byId("project-count");
+    var cards = projectCards();
+    if (count) count.textContent = cards.length ? "(" + cards.length + ")" : "";
+    if (!list) return;
+    var items = cards.map(function (card, index) {
+      var id = "project-card-" + (index + 1);
+      card.id = id;
+      var legend = card.querySelector("legend");
+      if (legend) legend.textContent = (index + 1) + ". " + titleOf(card);
+      var li = document.createElement("li");
+      var link = document.createElement("a");
+      link.href = "#" + id;
+      link.textContent = titleOf(card);
+      link.addEventListener("click", function () {
+        setOpen(card, true);
+      });
+      li.appendChild(link);
+      return li;
+    });
+    list.replaceChildren.apply(list, items);
+  }
+
+  function scheduleIndex() {
+    clearTimeout(indexTimer);
+    indexTimer = setTimeout(buildProjectIndex, 250);
+  }
+
+  function syncCards() {
+    if (cardBusy) return;
+    cardBusy = true;
+    prepareCards();
+    var cards = projectCards();
+    cards.forEach(function (card) {
+      if (card.dataset.ready === "1") return;
+      card.dataset.ready = "1";
+      setOpen(card, !firstSync);
+    });
+    buildProjectIndex();
+    firstSync = false;
+    lastCardCount = cards.length;
+    cardBusy = false;
+  }
+
+  function init() {
+    // An editable copy exported earlier can carry a dead copy of the publish panel;
+    // keep only the one this page just built.
+    var panels = document.querySelectorAll("#publish-panel");
+    for (var i = 0; i < panels.length - 1; i += 1) panels[i].remove();
+
+    form = byId("editor-form");
+    publishBtn = byId("publish-button");
+    publishStatus = byId("publish-status");
+    stateEl = byId("save-state");
+    stateText = byId("save-state-text");
+    stateBottom = byId("save-state-bottom");
+
+    var panel = byId("publish-panel");
+    var slot = byId("connection-slot");
+    if (panel && slot) {
+      slot.appendChild(panel);
+      var heading = panel.querySelector("h2");
+      if (heading) heading.hidden = true;
+      var intro = panel.querySelector("p");
+      if (intro) intro.hidden = true;
+      panel.classList.add("editor-connection");
+      var field = panel.querySelector("#github-token-input");
+      if (field) {
+        field.setAttribute("aria-label", "GitHub token");
+        var label = document.createElement("label");
+        label.className = "body-6";
+        label.setAttribute("for", "github-token-input");
+        label.textContent = "GitHub token";
+        field.parentNode.parentNode.insertBefore(label, field.parentNode);
+      }
+      Array.prototype.slice.call(panel.querySelectorAll("button")).forEach(function (button) {
+        if (button.textContent.trim() === "Save token") button.textContent = "Use this token";
+      });
+    }
+    if (publishBtn) publishBtn.textContent = "Save & publish";
+
+    ["shell-save", "shell-save-2"].forEach(function (id) {
+      var button = byId(id);
+      if (button) button.addEventListener("click", save);
+    });
+    ["shell-preview"].forEach(function (id) {
+      var button = byId(id);
+      if (button) button.addEventListener("click", preview);
+    });
+
+    if (publishStatus) {
+      new MutationObserver(function () {
+        var kind = publishStatus.dataset.kind || "";
+        var text = (publishStatus.textContent || "").trim();
+        if (!text) return;
+        if (kind === "ok") {
+          saving = false;
+          dirty = false;
+          try { localStorage.setItem(LAST_KEY, stamp()); } catch (e) {}
+          setState("saved", "Saved \u00b7 the live site updates in about a minute");
+        } else if (kind === "err") {
+          saving = false;
+          setState("error", "Not saved \u00b7 " + text.replace(/^Publish failed:\s*/i, ""));
+        } else if (kind === "warn") {
+          saving = false;
+          dirty = true;
+          setState("warn", text);
+        } else {
+          saving = true;
+          setState("saving", text);
+        }
+      }).observe(publishStatus, { childList: true, characterData: true, subtree: true });
+    }
+
+    if (form) {
+      form.addEventListener("input", function (event) {
+        markDirty();
+        var target = event.target;
+        if (target && target.closest && target.closest("#project-fields")) scheduleIndex();
+      }, true);
+      form.addEventListener("change", markDirty, true);
+      form.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!target || !target.closest) return;
+        if (target.closest(".project-card-toggle, #projects-open-all, #projects-close-all, #preview-submit")) return;
+        if (target.closest("button")) markDirty();
+      }, true);
+    }
+
+    var openAll = byId("projects-open-all");
+    if (openAll) openAll.addEventListener("click", function () {
+      projectCards().forEach(function (card) { setOpen(card, true); });
+    });
+    var closeAll = byId("projects-close-all");
+    if (closeAll) closeAll.addEventListener("click", function () {
+      projectCards().forEach(function (card) { setOpen(card, false); });
+    });
+
+    var fields = byId("project-fields");
+    if (fields) {
+      new MutationObserver(function () {
+        if (projectCards().length !== lastCardCount) syncCards();
+      }).observe(fields, { childList: true });
+    }
+
+    addEventListener("hashchange", function () {
+      if (previewPending && location.hash !== "#editor") {
+        previewPending = false;
+        showPreviewToast();
+      }
+    });
+
+    addEventListener("beforeunload", function (event) {
+      if (!dirty || saving) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
+    refreshState();
+    syncCards();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();
 
