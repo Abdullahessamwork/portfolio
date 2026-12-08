@@ -7086,7 +7086,9 @@ if (ownerMode) {
   }
 
   function makeProjectOrderControls(box, row, getRows) {
-    return orderControls(box, row, getRows, "project", () => {});
+    return orderControls(box, row, getRows, "project", () => {
+      document.dispatchEvent(new CustomEvent("project-order-changed"));
+    });
   }
 
   function createWorkCategoryEditor(container, initial, onChange = () => {}) {
@@ -8207,6 +8209,8 @@ function exportHTML(data, editable) {
     clearTimeout(indexTimer);
     indexTimer = setTimeout(buildProjectIndex, 250);
   }
+
+  document.addEventListener("project-order-changed", scheduleIndex);
 
   function syncCards() {
     if (cardBusy) return;
