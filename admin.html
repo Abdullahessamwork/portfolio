@@ -4543,7 +4543,7 @@ function makeWorkFilters(projects, section) {
   row.setAttribute("role", "group");
   row.setAttribute("aria-label", "Filter projects by kind of work");
   const defs = workFilterDefsFrom(portfolio);
-  const filters = [{id:"all", name:"All"}, ...defs];
+  const filters = defs;
   const counts = {all:projects.length};
   for (const item of projects) {
     for (const key of workFiltersFor(item.project)) counts[key] = (counts[key] || 0) + 1;
@@ -4552,12 +4552,12 @@ function makeWorkFilters(projects, section) {
     const button = element("button");
     button.type = "button";
     button.dataset.filter = filter.id;
-    button.setAttribute("aria-pressed", String(filter.id === "all"));
+    button.setAttribute("aria-pressed", "false");
     button.append(document.createTextNode(filter.name));
     const count = element("span", "work-filter-count", String(counts[filter.id] || 0));
     button.append(count);
     button.addEventListener("click", () => {
-      const value = filter.id;
+      const value = section.dataset.workFilter === filter.id ? "all" : filter.id;
       section.dataset.workFilter = value === "all" ? "" : value;
       if (!section.dataset.workFilter) delete section.dataset.workFilter;
       for (const other of buttons) other.setAttribute("aria-pressed", String(other.dataset.filter === value));
