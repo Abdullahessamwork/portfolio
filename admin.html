@@ -1893,7 +1893,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h2 class="heading-3" id="case-pdf-title">The deck</h2>
           <a class="button button-md" id="case-download" download>Download PDF</a>
         </div>
-        <div id="project-pdf-scroll" class="project-pdf-scroll"></div>
+        <div class="deck-viewer" id="deck-viewer">
+          <div class="deck-stage" id="deck-stage" tabindex="0" role="group" aria-label="Project deck pages">
+            <button class="deck-arrow is-previous" id="deck-previous" type="button" aria-label="Previous page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg></button>
+            <div id="project-pdf-scroll" class="project-pdf-scroll"></div>
+            <button class="deck-arrow is-next" id="deck-next" type="button" aria-label="Next page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+          </div>
+          <div class="deck-bar">
+            <button class="deck-toggle" id="deck-toggle" type="button" aria-expanded="false">View all pages</button>
+            <p class="deck-counter caption-4" id="deck-counter"></p>
+          </div>
+        </div>
       </section>
       <div class="case-neighbors" id="case-neighbors" hidden>
       <a class="case-next case-prev" id="case-prev" hidden><span class="case-next-info">
@@ -4576,7 +4586,7 @@ const workModeControls = find("#work-view-controls");
 const workCategoryJumps = find("#work-category-jumps");
 const showcaseToggle = find("#work-showcase");
 const carouselToggle = find("#work-carousel-mode");
-let workLayoutMode = "carousel";
+let workLayoutMode = "showcase";
 try {
   const storedWorkLayout = localStorage.getItem("abdullah-portfolio-work-layout");
   if (storedWorkLayout === "showcase" || storedWorkLayout === "carousel") workLayoutMode = storedWorkLayout;
@@ -4609,6 +4619,12 @@ function applyWorkLayout(mode) {
   workLayout.classList.toggle("work-showcase", showcase);
   showcaseToggle.setAttribute("aria-pressed", String(showcase));
   carouselToggle.setAttribute("aria-pressed", String(!showcase));
+  for (const project of all(".project", workLayout)) {
+    const imageButton = project.querySelector(".project-image-button");
+    const rowLink = project.querySelector(".project-row-link");
+    if (imageButton) imageButton.tabIndex = showcase ? -1 : 0;
+    if (rowLink) rowLink.tabIndex = showcase ? 0 : -1;
+  }
   watchWorkProjects();
 }
 
@@ -4753,6 +4769,15 @@ function makeProject(project, index) {
   }
   figure.append(frame, caption);
   article.append(figure);
+  const rowLink = element("a", "project-row-link");
+  rowLink.href = cvLinks.projectHash(project, index);
+  rowLink.tabIndex = -1;
+  rowLink.setAttribute("aria-label", "Open project " + title);
+  rowLink.addEventListener("click", event => {
+    event.preventDefault();
+    openProject(cvLinks.projectHash(project, index), figure);
+  });
+  article.append(rowLink);
   return article;
 }
 
@@ -7367,6 +7392,96 @@ if (ownerMode) {
     if (source.indexOf(call) < 0) return false;
     const helpers = [
       "var DECK_PAGES = " + JSON.stringify(map).replaceAll("<", "\\u003c") + ";",
+      "const deckView = {position:0, total:0, stack:false};",
+      "function deckPaint(direction) {",
+      "  const container = find(\"#project-pdf-scroll\");",
+      "  const viewer = find(\"#deck-viewer\");",
+      "  if (!container || !viewer) return;",
+      "  const figures = all(\".deck-page\", container);",
+      "  figures.forEach((figure, index) => {",
+      "    const active = index === deckView.position;",
+      "    if (active && direction) figure.style.transform = \"translateX(\" + (direction * 12) + \"px)\";",
+      "    figure.classList.toggle(\"is-active\", active);",
+      "    if (active && direction) {",
+      "      void figure.offsetWidth;",
+      "      figure.style.transform = \"\";",
+      "    }",
+      "  });",
+      "  const counter = find(\"#deck-counter\");",
+      "  const previous = find(\"#deck-previous\");",
+      "  const next = find(\"#deck-next\");",
+      "  if (counter) counter.textContent = deckView.total ? (deckView.position + 1) + \" / \" + deckView.total : \"\";",
+      "  if (previous) previous.setAttribute(\"aria-disabled\", String(deckView.position === 0));",
+      "  if (next) next.setAttribute(\"aria-disabled\", String(deckView.position >= deckView.total - 1));",
+      "  const ahead = figures[deckView.position + 1]?.querySelector(\"img\");",
+      "  if (ahead) { const pre = new Image(); pre.src = ahead.src; }",
+      "}",
+      "function deckStep(direction) {",
+      "  if (deckView.stack || deckView.total < 2) return;",
+      "  const target = Math.min(deckView.total - 1, Math.max(0, deckView.position + direction));",
+      "  if (target === deckView.position) return;",
+      "  deckView.position = target;",
+      "  deckPaint(direction);",
+      "}",
+      "function deckSetStack(stack) {",
+      "  const container = find(\"#project-pdf-scroll\");",
+      "  const viewer = find(\"#deck-viewer\");",
+      "  const toggle = find(\"#deck-toggle\");",
+      "  if (!container || !viewer || !toggle) return;",
+      "  deckView.stack = stack;",
+      "  container.classList.toggle(\"is-stack\", stack);",
+      "  viewer.classList.toggle(\"is-stack\", stack);",
+      "  toggle.setAttribute(\"aria-expanded\", String(stack));",
+      "  toggle.textContent = stack ? \"View one page at a time\" : \"View all pages\";",
+      "  if (!stack) deckPaint(0);",
+      "}",
+      "function initDeckViewer() {",
+      "  const container = find(\"#project-pdf-scroll\");",
+      "  const viewer = find(\"#deck-viewer\");",
+      "  if (!container || !viewer) return;",
+      "  wireDeckViewer();",
+      "  const total = all(\".deck-page\", container).length;",
+      "  deckView.total = total;",
+      "  deckView.position = 0;",
+      "  viewer.hidden = total === 0;",
+      "  deckSetStack(false);",
+      "  deckPaint(0);",
+      "}",
+      "function wireDeckViewer() {",
+      "  const stage = find(\"#deck-stage\");",
+      "  const viewer = find(\"#deck-viewer\");",
+      "  const previous = find(\"#deck-previous\");",
+      "  const next = find(\"#deck-next\");",
+      "  const toggle = find(\"#deck-toggle\");",
+      "  if (!stage || !viewer || viewer.dataset.wired === \"1\") return;",
+      "  viewer.dataset.wired = \"1\";",
+      "  previous.addEventListener(\"click\", () => deckStep(-1));",
+      "  next.addEventListener(\"click\", () => deckStep(1));",
+      "  toggle.addEventListener(\"click\", () => deckSetStack(!deckView.stack));",
+      "  stage.addEventListener(\"keydown\", event => {",
+      "    if (![\"ArrowLeft\", \"ArrowRight\"].includes(event.key)) return;",
+      "    event.preventDefault();",
+      "    deckStep(event.key === \"ArrowLeft\" ? -1 : 1);",
+      "  });",
+      "  let startX = 0;",
+      "  let startY = 0;",
+      "  let tracking = false;",
+      "  stage.addEventListener(\"pointerdown\", event => {",
+      "    if (deckView.stack) return;",
+      "    tracking = true;",
+      "    startX = event.clientX;",
+      "    startY = event.clientY;",
+      "  });",
+      "  stage.addEventListener(\"pointerup\", event => {",
+      "    if (!tracking) return;",
+      "    tracking = false;",
+      "    const dx = event.clientX - startX;",
+      "    const dy = event.clientY - startY;",
+      "    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;",
+      "    deckStep(dx < 0 ? 1 : -1);",
+      "  });",
+      "  stage.addEventListener(\"pointercancel\", () => { tracking = false; });",
+      "}",
       "function deckPageBase(pdfPath) {",
       "  return pdfPath.replace(/^pdfs\\//, \"pages/\").replace(/\\.pdf$/i, \"\");",
       "}",
@@ -7393,6 +7508,7 @@ if (ownerMode) {
       "    stack.push(figure);",
       "  }",
       "  container.replaceChildren(...stack);",
+      "  initDeckViewer();",
       "}"
     ].join("\n");
     script.textContent = helpers + "\n" + source.replace(call, "renderDeckPages(project, title);");
@@ -8197,6 +8313,58 @@ function exportHTML(data, editable) {
   margin:0;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;
   font-size:.875rem;line-height:1.4;color:var(--mute);overflow-wrap:anywhere;
 }
+/* Showcase: the BIG-style list */
+.work-categories.work-showcase .work-carousel{display:block;overflow:visible;scroll-snap-type:none;padding-block:0}
+.work-categories.work-showcase .work-carousel .project{display:block;position:relative;padding:0;border-top:1px solid var(--line)}
+.work-categories.work-showcase .work-carousel .project:last-child{border-bottom:1px solid var(--line)}
+.work-categories.work-showcase .work-carousel .project>figure{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:32px;padding-block:22px;border-top:0}
+.work-categories.work-showcase .work-carousel .project figcaption{grid-column:1;grid-row:1;padding-block:0;border-top:0;display:grid;gap:6px}
+.work-categories.work-showcase .work-carousel .project .frame{grid-column:2;grid-row:1;width:180px;aspect-ratio:16/10;border-radius:8px;overflow:hidden}
+.work-categories.work-showcase .work-carousel .project .frame img{width:100%;height:100%;object-fit:cover;transition:transform 300ms var(--curve)}
+.work-categories.work-showcase .work-carousel .project:hover .frame img,
+.work-categories.work-showcase .work-carousel .project:focus-within .frame img{transform:scale(1.03)}
+.work-categories.work-showcase .work-carousel .project .project-cover-arrow{display:none}
+.work-categories.work-showcase .work-carousel .project:hover .project-name,
+.work-categories.work-showcase .work-carousel .project:focus-within .project-name{text-decoration:underline;text-underline-offset:3px}
+.project-row-link{display:none}
+.work-categories.work-showcase .project-row-link{display:block;position:absolute;inset:0;z-index:2;text-decoration:none;color:inherit}
+.work-categories.work-showcase .project-row-link:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media(max-width:680px){
+  .work-categories.work-showcase .work-carousel .project>figure{grid-template-columns:minmax(0,1fr) 110px;gap:16px;padding-block:18px}
+  .work-categories.work-showcase .work-carousel .project .frame{width:110px;aspect-ratio:16/10}
+}
+@media(prefers-reduced-motion:reduce){
+  .work-categories.work-showcase .work-carousel .project .frame img{transition:none}
+}
+
+/* Project deck: one page at a time */
+.deck-viewer{display:grid;gap:12px}
+.deck-stage{position:relative;width:100%;max-width:1600px;margin-inline:auto}
+.deck-stage:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.project-pdf-scroll:not(.is-stack){display:grid;gap:0}
+.project-pdf-scroll:not(.is-stack) .deck-page{grid-area:1/1;margin:0;opacity:0;pointer-events:none;transition:opacity 200ms ease-out,transform 200ms ease-out}
+.project-pdf-scroll:not(.is-stack) .deck-page.is-active{opacity:1;pointer-events:auto}
+.deck-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:9999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:background 120ms ease-out,color 120ms ease-out,opacity 120ms ease-out}
+.deck-arrow:hover{background:var(--ink);color:var(--paper)}
+.deck-arrow[aria-disabled="true"]{opacity:.38}
+.deck-arrow:focus-visible{outline-offset:3px}
+.deck-arrow.is-previous{left:8px}
+.deck-arrow.is-next{right:8px}
+.deck-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:1600px;margin-inline:auto}
+.deck-counter{margin:0;text-align:right;font-variant-numeric:tabular-nums;opacity:.66}
+.deck-toggle{background:transparent;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.7}
+.deck-toggle:hover{opacity:1}
+.deck-viewer.is-stack .deck-arrow,.deck-viewer.is-stack .deck-counter{display:none}
+@media(max-width:680px){
+  .deck-arrow{width:44px;height:44px}
+  .deck-arrow.is-previous{left:6px}
+  .deck-arrow.is-next{right:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .project-pdf-scroll:not(.is-stack) .deck-page{transition:none}
+  .deck-arrow{transition:none}
+}
+
 </style>
 <script class="owner" id="editor-upload-status-script">
 /* Reads the editor as it stands and marks every field that can hold a file:
