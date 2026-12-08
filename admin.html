@@ -4565,6 +4565,17 @@ function makeWorkFilters(projects, section) {
     return button;
   });
   row.append(...buttons);
+
+  function updateFade() {
+    const max = row.scrollWidth - row.clientWidth;
+    row.classList.toggle("fade-start", row.scrollLeft > 2);
+    row.classList.toggle("fade-end", max > 2 && row.scrollLeft < max - 2);
+  }
+  row.addEventListener("scroll", updateFade, {passive:true});
+  if ("ResizeObserver" in window) new ResizeObserver(updateFade).observe(row);
+  else addEventListener("resize", updateFade);
+  updateFade();
+
   return row;
 }
 
@@ -8348,10 +8359,18 @@ function exportHTML(data, editable) {
 .work-category[data-work-filter="bim"] .project:not([data-work-filter~="bim"]){display:none}
 @media(max-width:680px){
   .nav{background:var(--paper)}
-  .work-category-header{flex-wrap:nowrap;align-items:center;gap:10px}
-  .work-category-header h3{font-size:1.375rem;line-height:1.75rem;white-space:nowrap;overflow-wrap:normal;flex:none}
-  .work-filters{gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-block:2px}
+  .work-category-header{flex-direction:column;align-items:stretch;gap:12px}
+  .work-category-header h3{font-size:1.375rem;line-height:1.75rem;white-space:nowrap;overflow-wrap:normal}
+  .work-filters{
+    width:100%;max-width:100%;flex-wrap:nowrap;gap:6px;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    padding:2px 22px;
+    scroll-padding-inline:22px;
+  }
   .work-filters::-webkit-scrollbar{display:none}
+  .work-filters.fade-start{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}
+  .work-filters.fade-end{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent 100%)}
+  .work-filters.fade-start.fade-end{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
   .work-filters button{padding:5px 10px;font-size:.75rem;flex:none}
 }
 
