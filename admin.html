@@ -7850,6 +7850,7 @@ function exportHTML(data, editable) {
   function gh(method, path, body) {
     return fetch(API + path, {
       method: method,
+      cache: "no-store",
       headers: {
         "Authorization": "Bearer " + token(),
         "Accept": "application/vnd.github+json",
@@ -7872,15 +7873,28 @@ function exportHTML(data, editable) {
   }
 
   function putFile(path, text, message) {
-    return gh("GET", "/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH)
-      .then(function (current) {
-        return gh("PUT", "/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
-          message: message,
-          content: b64utf8(text),
-          sha: current.sha,
-          branch: BRANCH
+    /* GitHub serves the file's current sha from a cache for up to a minute after a write,
+       so a second publish straight after the first can send a stale sha and be refused
+       with a 409. Read it again, uncached, and retry once before giving up. */
+    function attempt(n) {
+      var ref = "?ref=" + BRANCH + "&t=" + Date.now();
+      return gh("GET", "/repos/" + OWNER + "/" + REPO + "/contents/" + path + ref)
+        .then(function (current) {
+          return gh("PUT", "/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+            message: message,
+            content: b64utf8(text),
+            sha: current.sha,
+            branch: BRANCH
+          });
+        })
+        .catch(function (e) {
+          if (e && e.status === 409 && n < 2) {
+            return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return attempt(n + 1); });
+          }
+          throw e;
         });
-      });
+    }
+    return attempt(0);
   }
 
   function dataBlock(html) {
