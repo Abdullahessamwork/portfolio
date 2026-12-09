@@ -4454,7 +4454,7 @@ function renderWorkGallery(projects) {
     .map(section => ({...section, projects: section.projects.filter(item => !chosen.has(item.project))}))
     .filter(section => section.projects.length);
   const sections = selected.length
-    ? [{name:"Selected work", projects:selected, selected:true}, ...rest]
+    ? [{name:"Featured work", projects:selected, selected:true}, ...rest]
     : rest;
   workLayout.replaceChildren(...sections.map(({name,projects,selected:isSelected}, index) =>
     makeWorkCategory(name, projects, index, {selected:Boolean(isSelected)})));
