@@ -261,18 +261,6 @@ footer{padding-block:24px}
 .editor form,.editor fieldset,.project-fields{display:grid;gap:16px;min-width:0}
 .editor fieldset{padding:16px;margin:0;border:1px solid var(--line);border-radius:8px}
 .editor label{display:grid;gap:4px;min-width:0}
-.editor .work-filter-set{display:flex;flex-wrap:wrap;gap:6px 20px;border:0;margin:0;padding:0;min-width:0}
-.editor .work-filter-set legend{padding:0;margin-bottom:6px}
-.editor .work-filter-option{display:inline-flex;align-items:center;gap:6px;margin:0}
-.editor .work-filter-option input[type=checkbox]{width:auto;height:auto;margin:0;flex:none}
-.editor .project-visibility{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
-.editor .project-visibility-label{display:inline-flex;align-items:center;gap:6px;margin:0}
-.editor .project-visibility-label input[type=checkbox]{width:auto;height:auto;margin:0;flex:none}
-.editor .project-state-pill{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
-.editor .project-asset-state[data-state=missing]{border-color:var(--accent);background:var(--accent);color:var(--on-action)}
-.editor .is-project-hidden .project-visibility-state{border-color:var(--accent);background:var(--panel);color:var(--accent)}
-.editor fieldset.is-project-hidden>legend{color:var(--accent)}
-.project-index-hidden{margin-inline-start:8px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:.625rem;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
 .editor input,.editor textarea{width:100%;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
 .editor textarea{min-height:80px;resize:vertical}
 .editor input[type=file]{padding:8px}
@@ -575,7 +563,7 @@ footer{padding-block:24px}
 .work-strip-arrow.is-next{right:8px}
 .work-strip-arrow[hidden]{display:none!important}
 @media(max-width:680px){
-  .work-strip-arrow{width:44px;height:44px;min-width:44px}
+  .work-strip-arrow{width:44px;height:44px;min-width:44px;top:calc(33.75vw - 6.8px)}.work-strip-arrow[aria-disabled="true"]{transform:translateY(-50%)}
   .work-strip-arrow.is-previous{left:6px}
   .work-strip-arrow.is-next{right:6px}
 }
@@ -1623,6 +1611,37 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .is-hero-intro .hero-portrait {
     animation: hero-line-in 650ms var(--curve) 290ms both;
   }
+}
+
+/* Work filters next to the category heading */
+.work-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.work-filters button{
+  appearance:none;
+  font:inherit;
+  font-size:.8125rem;
+  line-height:1.2;
+  padding:6px 12px;
+  border:1px solid var(--line);
+  border-radius:9999px;
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  transition:background 120ms ease-out,color 120ms ease-out,border-color 120ms ease-out;
+}
+.work-filters button:hover{border-color:var(--ink)}
+.work-filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.work-filters .work-filter-count{opacity:.6;font-variant-numeric:tabular-nums;margin-inline-start:6px}
+.work-filters button[aria-pressed="true"] .work-filter-count{opacity:.8}
+.work-category .project.is-filtered-out{display:none}
+@media(max-width:680px){
+  .nav{background:var(--paper)}
+  .work-category-header{flex-direction:column;align-items:stretch;gap:12px}
+  .work-category-header h3{font-size:1.375rem;line-height:1.75rem;white-space:nowrap;overflow-wrap:normal}
+  .work-filters{
+    width:100%;max-width:100%;flex-wrap:wrap;gap:6px;
+    padding:2px 0;
+  }
+  .work-filters button{padding:5px 10px;font-size:.75rem;flex:none}
 }
 </style>
 <style id="editor-shell-styles" class="owner">
@@ -8395,36 +8414,19 @@ function exportHTML(data, editable) {
   margin:0;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;
   font-size:.875rem;line-height:1.4;color:var(--mute);overflow-wrap:anywhere;
 }
-/* Work filters next to the category heading */
-.work-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
-.work-filters button{
-  appearance:none;
-  font:inherit;
-  font-size:.8125rem;
-  line-height:1.2;
-  padding:6px 12px;
-  border:1px solid var(--line);
-  border-radius:9999px;
-  background:transparent;
-  color:var(--ink);
-  cursor:pointer;
-  transition:background 120ms ease-out,color 120ms ease-out,border-color 120ms ease-out;
-}
-.work-filters button:hover{border-color:var(--ink)}
-.work-filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.work-filters .work-filter-count{opacity:.6;font-variant-numeric:tabular-nums;margin-inline-start:6px}
-.work-filters button[aria-pressed="true"] .work-filter-count{opacity:.8}
-.work-category .project.is-filtered-out{display:none}
-@media(max-width:680px){
-  .nav{background:var(--paper)}
-  .work-category-header{flex-direction:column;align-items:stretch;gap:12px}
-  .work-category-header h3{font-size:1.375rem;line-height:1.75rem;white-space:nowrap;overflow-wrap:normal}
-  .work-filters{
-    width:100%;max-width:100%;flex-wrap:wrap;gap:6px;
-    padding:2px 0;
-  }
-  .work-filters button{padding:5px 10px;font-size:.75rem;flex:none}
-}
+
+.editor .work-filter-set{display:flex;flex-wrap:wrap;gap:6px 20px;border:0;margin:0;padding:0;min-width:0}
+.editor .work-filter-set legend{padding:0;margin-bottom:6px}
+.editor .work-filter-option{display:inline-flex;align-items:center;gap:6px;margin:0}
+.editor .work-filter-option input[type=checkbox]{width:auto;height:auto;margin:0;flex:none}
+.editor .project-visibility{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.editor .project-visibility-label{display:inline-flex;align-items:center;gap:6px;margin:0}
+.editor .project-visibility-label input[type=checkbox]{width:auto;height:auto;margin:0;flex:none}
+.editor .project-state-pill{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.editor .project-asset-state[data-state=missing]{border-color:var(--accent);background:var(--accent);color:var(--on-action)}
+.editor .is-project-hidden .project-visibility-state{border-color:var(--accent);background:var(--panel);color:var(--accent)}
+.editor fieldset.is-project-hidden>legend{color:var(--accent)}
+.project-index-hidden{margin-inline-start:8px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:.625rem;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
 
 </style>
 <script class="owner" id="editor-upload-status-script">
