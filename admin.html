@@ -2083,7 +2083,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <fieldset id="editor-section-selected">
   <legend class="heading-6"><span class="editor-step">6b</span> Selected work</legend>
-  <p class="body-6">The projects in this list appear first on the public portfolio, under “Selected work”, in the order shown here. Tick “In Selected work” on a project above to add it, then use ↑ ↓ to set the order. Only projects that are visible on the public site are shown to visitors.</p>
+  <p class="body-6">The projects in this list appear first on the public portfolio, under the heading “Featured work”, in the order shown here. Tick “In Selected work” on a project above to add it, then use ↑ ↓ to set the order. Only projects that are visible on the public site are shown to visitors.</p>
   <div class="selected-work-list" id="selected-work-list"></div>
   <p class="body-6" id="selected-work-status" role="status"></p>
 </fieldset>
@@ -4623,8 +4623,12 @@ function makeWorkFilters(projects, section) {
   return row;
 }
 
-function makeWorkCategory(name, projects, index) {
+function makeWorkCategory(name, projects, index, options = {}) {
   const section = element("section", "work-category");
+  if (options.selected) {
+    section.classList.add("work-category-selected");
+    section.style.paddingTop = "4px";
+  }
   const header = element("div", "work-category-header");
   const heading = element("h3", "heading-3", name);
   heading.dir = "auto";
@@ -4632,8 +4636,7 @@ function makeWorkCategory(name, projects, index) {
   heading.id = "work-category-title-" + (index + 1);
   section.setAttribute("aria-labelledby", heading.id);
   header.append(heading);
-  const filters = makeWorkFilters(projects, section);
-  header.append(filters);
+  if (!options.selected) header.append(makeWorkFilters(projects, section));
   const previous = carouselArrow(-1, name);
   const next = carouselArrow(1, name);
   previous.classList.add("work-strip-arrow", "is-previous");
@@ -4759,11 +4762,32 @@ function renderWorkControls(sections) {
   workCategoryJumps.replaceChildren(...categoryButtons);
 }
 
+function selectedWorkList(items) {
+  return items
+    .filter(({project}) => project && project.featured === true && project.hidden !== true)
+    .sort((a,b) => {
+      const x = Number(a.project.featuredOrder), y = Number(b.project.featuredOrder);
+      const nx = Number.isFinite(x) ? x : Number.MAX_SAFE_INTEGER;
+      const ny = Number.isFinite(y) ? y : Number.MAX_SAFE_INTEGER;
+      return nx === ny ? a.index - b.index : nx - ny;
+    });
+}
+
 function renderWorkGallery(projects) {
   workCarouselCleanups.forEach(cleanup => cleanup());
   workCarouselCleanups = [];
-  const sections = groupWorkProjects(projects);
-  workLayout.replaceChildren(...sections.map(({name,projects}, index) => makeWorkCategory(name, projects, index)));
+  const groups = groupWorkProjects(projects);
+  const items = projects.map((project, index) => ({project, index}));
+  const selected = selectedWorkList(items);
+  const chosen = new Set(selected.map(item => item.project));
+  const rest = groups
+    .map(section => ({...section, projects: section.projects.filter(item => !chosen.has(item.project))}))
+    .filter(section => section.projects.length);
+  const sections = selected.length
+    ? [{name:"Featured work", projects:selected, selected:true}, ...rest]
+    : rest;
+  workLayout.replaceChildren(...sections.map(({name,projects,selected:isSelected}, index) =>
+    makeWorkCategory(name, projects, index, {selected:Boolean(isSelected)})));
   renderWorkControls(sections);
 }
 
