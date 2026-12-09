@@ -7337,11 +7337,17 @@ if (ownerMode) {
     return editorProjects.filter(row => row.featured && row.featured.checked);
   }
 
+  let orderTouched = false;
+
   function seedFeaturedOrder() {
-    if (featuredOrder.length) return;
+    if (orderTouched) return;
     featuredOrder = selectedRows()
       .slice()
-      .sort((a,b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
+      .sort((a,b) => {
+        const x = a.featuredOrder || Number.MAX_SAFE_INTEGER;
+        const y = b.featuredOrder || Number.MAX_SAFE_INTEGER;
+        return x - y;
+      })
       .map(row => row.id);
   }
 
@@ -7410,6 +7416,7 @@ if (ownerMode) {
       up.disabled = index === 0;
       down.disabled = index === ordered.length - 1;
       const move = target => {
+        orderTouched = true;
         const from = featuredOrder.indexOf(row.id);
         if (from < 0 || target < 0 || target >= featuredOrder.length) return;
         featuredOrder.splice(from, 1);
@@ -7428,6 +7435,7 @@ if (ownerMode) {
       const remove = element("button", "button text-link button-md", "Remove");
       remove.type = "button";
       remove.addEventListener("click", () => {
+        orderTouched = true;
         row.featured.checked = false;
         row.box.classList.remove("is-project-selected");
         if (row.box.featuredState) row.box.featuredState.textContent = "Not selected";
