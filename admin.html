@@ -268,7 +268,8 @@ footer{padding-block:24px}
 .editor .project-visibility{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
 .editor .project-visibility-label{display:inline-flex;align-items:center;gap:6px;margin:0}
 .editor .project-visibility-label input[type=checkbox]{width:auto;height:auto;margin:0;flex:none}
-.editor .project-visibility-state{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.editor .project-state-pill{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.editor .project-asset-state[data-state=missing]{border-color:var(--accent);background:var(--accent);color:var(--on-action)}
 .editor .is-project-hidden .project-visibility-state{border-color:var(--accent);background:var(--panel);color:var(--accent)}
 .editor fieldset.is-project-hidden>legend{color:var(--accent)}
 .project-index-hidden{margin-inline-start:8px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:.625rem;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
@@ -7180,7 +7181,8 @@ if (ownerMode) {
     hiddenInput.checked = project.hidden === true;
     const hiddenLabel = element("label", "body-6 project-visibility-label");
     hiddenLabel.append(hiddenInput, document.createTextNode("Hidden from the public site"));
-    const hiddenState = element("span", "project-visibility-state");
+    const hiddenState = element("span", "project-state-pill project-visibility-state");
+    const assetState = element("span", "project-state-pill project-asset-state");
     const syncVisibility = () => {
       const off = hiddenInput.checked;
       hiddenState.textContent = off ? "Hidden" : "Visible";
@@ -7188,7 +7190,7 @@ if (ownerMode) {
       document.dispatchEvent(new CustomEvent("project-order-changed"));
     };
     hiddenInput.addEventListener("change", syncVisibility);
-    visibility.append(hiddenLabel, hiddenState);
+    visibility.append(hiddenLabel, hiddenState, assetState);
     box.append(visibility);
     box.append(element("p", "body-6", "A hidden project stays in this editor but leaves the public site: no card, no filter count, no CV link, and its page address does not open it."));
     syncVisibility();
@@ -7242,6 +7244,23 @@ if (ownerMode) {
     const alt = field(box, "Image description for accessibility", "alt", project.alt);
     const image = upload(box, "Project image", "image", project.image, "image/jpeg,image/png,image/webp", "Cover image shown in the gallery. Use a JPG, PNG, or WebP up to 12 MB.");
     const pdf = upload(box, "Project PDF", "projectPdf", project.pdf || "", ".pdf,application/pdf", "Optional PDF that opens when visitors click the project. Up to 40 MB.");
+    const hasFile = state => Boolean(state.value) || Boolean(state.input.files && state.input.files.length);
+    const updateAssetState = () => {
+      const missing = [];
+      if (!hasFile(image)) missing.push("No cover");
+      if (!hasFile(pdf)) missing.push("No PDF");
+      assetState.textContent = missing.length ? missing.join(" \u00b7 ") : "Uploaded";
+      assetState.dataset.state = missing.length ? "missing" : "ready";
+      assetState.title = missing.length
+        ? "This project is missing " + missing.join(" and ").toLowerCase() + "."
+        : "Cover and PDF are both in place.";
+    };
+    image.input.addEventListener("change", updateAssetState);
+    pdf.input.addEventListener("change", updateAssetState);
+    box.addEventListener("click", event => {
+      if (event.target.closest(".remove")) setTimeout(updateAssetState, 0);
+    });
+    updateAssetState();
     const remove = element("button", "button button-md remove", "Remove project");
     remove.type = "button";
     const gallery = galleryEditor(box, project.gallery);
@@ -7867,18 +7886,29 @@ function exportHTML(data, editable) {
       status("Publishing index.html\u2026");
       return putFile("index.html", html, message).then(function () {
         var json = dataBlock(html);
+        if (!json) throw new Error("The published page has no data block to copy.");
         var here = location.href.split("#")[0];
-        return fetch(here, { cache: "no-store" }).then(function (r) {
-          if (!r.ok) throw new Error("admin.html source unavailable (" + r.status + ")");
-          return r.text();
-        }).then(function (source) {
-          var m = source.match(/(<script\b(?=[^>]*\bid=["']portfolio-data["'])[^>]*>)([\s\S]*?)(<\/script\s*>)/i);
-          if (!m || !json) throw new Error("Could not update admin.html (no data block).");
-          var updated = source.replace(m[0], m[1] + json + m[3]);
-          status("Saving this editor page\u2026");
-          return putFile("admin.html", updated, message + " - admin page data");
-        }).catch(function (e) {
-          status("Live page published, but this editor page was not updated: " + e.message, "warn");
+        var page = here.replace(/[^/]*$/, "");
+        /* The editor page and the preview page must carry the same data as the live page,
+           or the next Save & publish would rebuild the site from stale data. */
+        var mirrors = [["admin.html", here], ["preview.html", page + "preview.html"]];
+        var chain = Promise.resolve();
+        mirrors.forEach(function (pair) {
+          var path = pair[0], url = pair[1];
+          chain = chain.then(function () {
+            status("Saving " + path + "\u2026");
+            return fetch(url + (url.indexOf("?") < 0 ? "?v=" + Date.now() : ""), { cache: "no-store" }).then(function (r) {
+              if (!r.ok) throw new Error(path + " source unavailable (" + r.status + ")");
+              return r.text();
+            }).then(function (source) {
+              var m = source.match(/(<script\b(?=[^>]*\bid=["']portfolio-data["'])[^>]*>)([\s\S]*?)(<\/script\s*>)/i);
+              if (!m) throw new Error("Could not update " + path + " (no data block).");
+              return putFile(path, source.replace(m[0], m[1] + json + m[3]), message + " - " + path + " data");
+            });
+          });
+        });
+        return chain.catch(function (e) {
+          status("Live page published, but a mirror page was not updated: " + e.message, "warn");
           throw { partial: true, error: e };
         });
       });
