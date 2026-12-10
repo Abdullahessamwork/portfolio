@@ -4435,7 +4435,9 @@ function renderWorkControls(sections) {
 function sectionOrderOf(project, key) {
   const raw = key === "all"
     ? project && project.allOrder
-    : project && project.filterOrder && project.filterOrder[key];
+    : key === "featured"
+      ? project && project.featuredOrder
+      : project && project.filterOrder && project.filterOrder[key];
   const value = Number(raw);
   return Number.isFinite(value) && value > 0 ? value : Number.MAX_SAFE_INTEGER;
 }
