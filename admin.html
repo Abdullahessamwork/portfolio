@@ -7522,6 +7522,11 @@ if (ownerMode) {
         down.title = down.getAttribute("aria-label");
         up.disabled = index === 0;
         down.disabled = index === rows.length - 1;
+        for (const button of [up, down]) {
+          button.style.minWidth = "2.6rem";
+          button.style.opacity = button.disabled ? ".35" : "1";
+          button.style.cursor = button.disabled ? "default" : "pointer";
+        }
         const move = target => {
           orderTouched = true;
           const from = sectionOrders[spec.key].indexOf(row.id);
