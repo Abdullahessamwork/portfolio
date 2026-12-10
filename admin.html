@@ -7935,9 +7935,11 @@ if (ownerMode) {
     const quickInputs = new Map();
     for (const [key, labelText, type] of quickEditKeys) {
       const label = element("label", "body-3", labelText);
+      label.style.cssText = "display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:center;gap:12px;";
       const input = element("input", "body-3");
       input.type = type;
       input.name = "quick-" + key;
+      input.style.width = "100%";
       input.autocomplete = "off";
       input.spellcheck = false;
       label.append(input);
@@ -7954,8 +7956,10 @@ if (ownerMode) {
       input.addEventListener("change", push);
     }
     const logoRow = element("div", "quick-edit-logo");
-    logoRow.style.cssText = "display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;";
+    logoRow.style.cssText = "display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:center;gap:12px;";
     const logoLabelText = element("span", "body-3", "Logo");
+    const logoControls = element("div");
+    logoControls.style.cssText = "display:flex;align-items:center;gap:12px;flex-wrap:wrap;";
     const logoPreview = element("span", "quick-edit-logo-preview");
     logoPreview.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:40px;padding:0 8px;border:1px solid var(--line, rgba(0,0,0,.14));border-radius:4px;background:var(--paper, #fff);";
     const logoImg = element("img");
@@ -7974,7 +7978,8 @@ if (ownerMode) {
     logoPick.style.cursor = "pointer";
     const logoRemove = element("button", "button text-link button-md", "Remove logo");
     logoRemove.type = "button";
-    logoRow.append(logoLabelText, logoPreview, logoPick, logoInput, logoRemove);
+    logoControls.append(logoPreview, logoPick, logoInput, logoRemove);
+    logoRow.append(logoLabelText, logoControls);
     stack.append(logoRow);
     panel.append(stack);
 
