@@ -4636,7 +4636,7 @@ function makeWorkCategory(name, projects, index, options = {}) {
   heading.id = "work-category-title-" + (index + 1);
   section.setAttribute("aria-labelledby", heading.id);
   header.append(heading);
-  if (!options.selected) header.append(makeWorkFilters(projects, section));
+  if (options.chips) header.append(options.chips);
   const previous = carouselArrow(-1, name);
   const next = carouselArrow(1, name);
   previous.classList.add("work-strip-arrow", "is-previous");
@@ -4773,22 +4773,81 @@ function selectedWorkList(items) {
     });
 }
 
+const WORK_FILTER_ORDER = ["working", "design", "visualizing", "bim"];
+const workFilterState = {id:"all"};
+
+function workFilterDefsOrdered() {
+  const defs = workFilterDefsFrom(getWorkData());
+  const byId = new Map(defs.map(def => [def.id, def]));
+  const out = [];
+  for (const id of WORK_FILTER_ORDER) if (byId.has(id)) out.push(byId.get(id));
+  for (const def of defs) if (!WORK_FILTER_ORDER.includes(def.id)) out.push(def);
+  return out;
+}
+
+function workFilterCounts(items) {
+  const counts = {all:items.length};
+  for (const {project} of items) {
+    for (const id of workFiltersFor(project)) counts[id] = (counts[id] || 0) + 1;
+  }
+  return counts;
+}
+
+function makeWorkFilterChips(items, rerender) {
+  const counts = workFilterCounts(items);
+  const row = element("div", "work-filters");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "Filter projects by kind of work");
+  const chips = [{id:"all", name:"All"}, ...workFilterDefsOrdered()];
+  row.append(...chips.map(chip => {
+    const button = element("button");
+    button.type = "button";
+    button.dataset.filter = chip.id;
+    button.setAttribute("aria-pressed", String(workFilterState.id === chip.id));
+    button.append(document.createTextNode(chip.name));
+    button.append(element("span", "work-filter-count", String(counts[chip.id] || 0)));
+    button.addEventListener("click", () => {
+      workFilterState.id = chip.id;
+      rerender();
+    });
+    return button;
+  }));
+  return row;
+}
+
 function renderWorkGallery(projects) {
   workCarouselCleanups.forEach(cleanup => cleanup());
   workCarouselCleanups = [];
-  const groups = groupWorkProjects(projects);
   const items = projects.map((project, index) => ({project, index}));
   const selected = selectedWorkList(items);
   const chosen = new Set(selected.map(item => item.project));
-  const rest = groups
-    .map(section => ({...section, projects: section.projects.filter(item => !chosen.has(item.project))}))
-    .filter(section => section.projects.length);
-  const sections = selected.length
-    ? [{name:"Featured work", projects:selected, selected:true}, ...rest]
-    : rest;
-  workLayout.replaceChildren(...sections.map(({name,projects,selected:isSelected}, index) =>
-    makeWorkCategory(name, projects, index, {selected:Boolean(isSelected)})));
-  renderWorkControls(sections);
+  const rest = items.filter(item => !chosen.has(item.project));
+  const defs = workFilterDefsOrdered();
+  if (workFilterState.id !== "all" && !defs.some(def => def.id === workFilterState.id)) {
+    workFilterState.id = "all";
+  }
+  const filterId = workFilterState.id;
+  const rerender = () => {
+    renderWorkGallery(projects);
+    const fresh = workLayout.querySelector('[data-filter="' + filterId + '"]');
+    if (fresh) fresh.focus();
+  };
+  const sections = [];
+  if (filterId === "all" && selected.length) {
+    sections.push(makeWorkCategory("Featured work", selected, 0, {selected:true}));
+  }
+  const listItems = filterId === "all"
+    ? rest
+    : items.filter(item => workFiltersFor(item.project).includes(filterId));
+  const activeName = (defs.find(def => def.id === filterId) || {}).name;
+  const listName = filterId === "all" ? "All projects" : (activeName || "Projects");
+  sections.push(makeWorkCategory(listName, listItems, sections.length, {chips:makeWorkFilterChips(items, rerender)}));
+  workLayout.replaceChildren(...sections);
+  if (workModeControls) workModeControls.hidden = items.length <= 1;
+  if (workCategoryJumps) {
+    workCategoryJumps.replaceChildren();
+    workCategoryJumps.hidden = true;
+  }
 }
 
 const BLURB_MAX = 180;
