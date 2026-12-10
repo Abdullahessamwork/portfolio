@@ -4478,7 +4478,7 @@ function makeWorkFilterChips(items, rerender) {
     button.append(element("span", "work-filter-count", String(counts[chip.id] || 0)));
     button.addEventListener("click", () => {
       workFilterState.id = chip.id;
-      rerender();
+      rerender(chip.id);
     });
     return button;
   }));
@@ -4497,9 +4497,9 @@ function renderWorkGallery(projects) {
     workFilterState.id = "all";
   }
   const filterId = workFilterState.id;
-  const rerender = () => {
+  const rerender = (focusId) => {
     renderWorkGallery(projects);
-    const fresh = workLayout.querySelector('[data-filter="' + filterId + '"]');
+    const fresh = workLayout.querySelector('[data-filter="' + (focusId || filterId) + '"]');
     if (fresh) fresh.focus();
   };
   const sections = [];
