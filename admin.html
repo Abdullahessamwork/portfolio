@@ -7479,9 +7479,179 @@ if (ownerMode) {
     }
   }
 
+  function rowTitleText(row) {
+    return (row.title && row.title.value.trim()) || "Untitled project";
+  }
+
   function rowLabel(row) {
-    const title = (row.title && row.title.value.trim()) || "Untitled project";
-    return row.hidden && row.hidden.checked ? title + " (hidden)" : title;
+    return row.hidden && row.hidden.checked ? rowTitleText(row) + " (hidden)" : rowTitleText(row);
+  }
+
+  function announceOrder(text) {
+    if (!orderStatus) return;
+    orderStatus.dataset.announced = "1";
+    orderStatus.textContent = text;
+  }
+
+  function applySectionMove(spec, rowId, target, options = {}) {
+    const rows = sectionOrders[spec.key].map(id => editorProjects.find(row => row.id === id)).filter(Boolean);
+    const from = rows.findIndex(row => row.id === rowId);
+    if (from < 0 || target < 0 || target >= rows.length || target === from) return false;
+    const row = rows[from];
+    orderTouched = true;
+    sectionOrders[spec.key].splice(from, 1);
+    sectionOrders[spec.key].splice(target, 0, row.id);
+    if (spec.key !== "all") {
+      const neighbour = rows[target];
+      const at = neighbour ? sectionOrders.all.indexOf(neighbour.id) : -1;
+      if (at >= 0 && !placedInAll.has(row.id)) {
+        const here = sectionOrders.all.indexOf(row.id);
+        if (here >= 0) sectionOrders.all.splice(here, 1);
+        const landing = sectionOrders.all.indexOf(neighbour.id);
+        sectionOrders.all.splice(target < from ? landing : landing + 1, 0, row.id);
+        placedInAll.add(row.id);
+      }
+    }
+    if (orderStatus) delete orderStatus.dataset.announced;
+    renderSectionOrders();
+    announceOrder(rowLabel(row) + " moved to position " + (target + 1) + " of " + rows.length + " in " + spec.name + ".");
+    if (options.focus) {
+      const fresh = find(spec.list).querySelectorAll(".selected-work-row")[target];
+      const upButton = fresh ? fresh.querySelector('[data-arrow="up"]') : null;
+      const downButton = fresh ? fresh.querySelector('[data-arrow="down"]') : null;
+      const same = target < from ? upButton : downButton;
+      const other = target < from ? downButton : upButton;
+      const focusTarget = same && !same.disabled ? same : (other && !other.disabled ? other : null);
+      if (focusTarget) focusTarget.focus();
+    }
+    return true;
+  }
+
+  function beginRename(row, labelEl) {
+    if (!row.title || labelEl.dataset.editing === "1") return;
+    labelEl.dataset.editing = "1";
+    const input = element("input", "body-3 selected-work-rename");
+    input.type = "text";
+    input.value = row.title.value;
+    input.setAttribute("aria-label", "Project title");
+    input.style.cssText = "width:100%;min-width:12rem;padding:2px 6px;font:inherit;color:inherit;background:var(--paper, #fff);border:1px solid var(--ink, #111);border-radius:4px;";
+    labelEl.replaceWith(input);
+    input.focus();
+    input.select();
+    let finished = false;
+    const finish = save => {
+      if (finished) return;
+      finished = true;
+      const value = input.value.trim();
+      if (save && value && value !== row.title.value.trim()) {
+        row.title.value = value;
+        row.title.dispatchEvent(new Event("input", {bubbles: true}));
+        row.title.dispatchEvent(new Event("change", {bubbles: true}));
+        if (orderStatus) delete orderStatus.dataset.announced;
+        renderSectionOrders();
+        announceOrder(rowTitleText(row) + " renamed.");
+        return;
+      }
+      renderSectionOrders();
+    };
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        finish(true);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
+  }
+
+  function startSectionDrag(list, spec, item, event) {
+    const rect = item.getBoundingClientRect();
+    const placeholder = element("div", "selected-work-drop");
+    placeholder.style.cssText = "height:" + rect.height + "px;border:2px dashed var(--ink, #111);border-radius:6px;margin:2px 0;background:rgba(17,17,17,.06);";
+    item.after(placeholder);
+    const grabY = event.clientY - rect.top;
+    item.style.position = "fixed";
+    item.style.left = rect.left + "px";
+    item.style.top = rect.top + "px";
+    item.style.width = rect.width + "px";
+    item.style.margin = "0";
+    item.style.zIndex = "80";
+    item.style.background = "var(--paper, #fff)";
+    item.style.boxShadow = "0 18px 40px rgba(0,0,0,.22)";
+    item.style.pointerEvents = "none";
+    item.classList.add("is-dragging");
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "grabbing";
+    document.body.classList.add("is-section-dragging");
+
+    const move = event2 => {
+      item.style.top = (event2.clientY - grabY) + "px";
+      const candidates = [...list.querySelectorAll(".selected-work-row")].filter(node => node !== item);
+      let reference = null;
+      for (const node of candidates) {
+        const box = node.getBoundingClientRect();
+        if (event2.clientY < box.top + box.height / 2) {
+          reference = node;
+          break;
+        }
+      }
+      if (reference) list.insertBefore(placeholder, reference);
+      else list.append(placeholder);
+      if (event2.cancelable) event2.preventDefault();
+    };
+    const blockScroll = event2 => {
+      if (event2.cancelable) event2.preventDefault();
+    };
+    const targetIndex = () => [...list.children]
+      .filter(node => node.classList.contains("selected-work-row") || node === placeholder)
+      .indexOf(placeholder);
+    const cleanup = () => {
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", finish, true);
+      window.removeEventListener("pointercancel", cancel, true);
+      window.removeEventListener("touchmove", blockScroll, true);
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      document.body.classList.remove("is-section-dragging");
+    };
+    const reset = () => {
+      placeholder.remove();
+      item.removeAttribute("style");
+      item.classList.remove("is-dragging");
+    };
+    function finish() {
+      const target = targetIndex();
+      cleanup();
+      reset();
+      const moved = applySectionMove(spec, item.dataset.rowId, target, {focus: false});
+      if (!moved) renderSectionOrders();
+    }
+    function cancel() {
+      cleanup();
+      reset();
+      renderSectionOrders();
+    }
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", finish, true);
+    window.addEventListener("pointercancel", cancel, true);
+    window.addEventListener("touchmove", blockScroll, {capture: true, passive: false});
+  }
+
+  function attachSectionDrag(list, spec) {
+    if (list.dataset.dragReady === "1") return;
+    list.dataset.dragReady = "1";
+    list.addEventListener("pointerdown", event => {
+      if (event.button > 0) return;
+      const item = event.target.closest(".selected-work-row");
+      if (!item || !list.contains(item)) return;
+      const grip = event.target.closest(".selected-work-grip");
+      const interactive = event.target.closest("button, input, textarea, select, a, label");
+      if (interactive && !grip) return;
+      event.preventDefault();
+      startSectionDrag(list, spec, item, event);
+    });
   }
 
   function renderSectionOrders() {
@@ -7490,6 +7660,7 @@ if (ownerMode) {
     for (const spec of SECTION_SPECS) {
       const list = find(spec.list);
       if (!list) continue;
+      attachSectionDrag(list, spec);
       const rows = sectionOrders[spec.key].map(id => editorProjects.find(row => row.id === id)).filter(Boolean);
       if (!rows.length) {
         list.replaceChildren(element("p", "body-6", "Nothing in this section yet."));
@@ -7497,8 +7668,9 @@ if (ownerMode) {
       }
       list.replaceChildren(...rows.map((row, index) => {
         const item = element("div", "selected-work-row");
+        item.dataset.rowId = row.id;
         item.style.display = "grid";
-        item.style.gridTemplateColumns = "3.2rem minmax(0,1fr) auto auto auto auto";
+        item.style.gridTemplateColumns = "2.2rem 1.1rem 46px minmax(0,1fr) auto auto auto auto";
         item.style.alignItems = "center";
         item.style.gap = "10px";
         item.style.padding = "8px 0";
@@ -7506,16 +7678,38 @@ if (ownerMode) {
         const position = element("span", "selected-work-position", String(index + 1).padStart(2, "0"));
         position.style.fontVariantNumeric = "tabular-nums";
         position.style.opacity = ".7";
-        const label = element("span", "selected-work-title", rowLabel(row));
+        const grip = element("span", "selected-work-grip", "\u283f");
+        grip.setAttribute("aria-hidden", "true");
+        grip.title = "Drag to reorder";
+        grip.style.cssText = "cursor:grab;touch-action:none;user-select:none;opacity:.5;font-size:1rem;line-height:1;";
+        const thumb = element("span", "selected-work-thumb");
+        thumb.style.cssText = "display:block;width:46px;height:31px;border-radius:3px;overflow:hidden;background:rgba(0,0,0,.08);";
+        const cover = row.image && row.image.value;
+        if (cover) {
+          const img = element("img");
+          img.src = cover;
+          img.alt = "";
+          img.loading = "lazy";
+          img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+          thumb.append(img);
+        }
+        const label = element("button", "selected-work-title", rowLabel(row));
+        label.type = "button";
+        label.title = "Click to rename";
+        label.style.cssText = "appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:text;";
+        label.addEventListener("click", () => beginRename(row, label));
+        row.labelEl = label;
         const noteText = spec.key === "all" && row.featured && row.featured.checked
-          ? "position " + (index + 1) + " of " + rows.length + " · featured, shown in the strip"
+          ? "position " + (index + 1) + " of " + rows.length + " \u00b7 featured, shown in the strip"
           : "position " + (index + 1) + " of " + rows.length;
         const where = element("span", "selected-work-note", noteText);
         where.style.fontSize = ".8em";
         where.style.opacity = ".7";
-        const up = element("button", "button button-md", "↑");
-        const down = element("button", "button button-md", "↓");
+        const up = element("button", "button button-md", "\u2191");
+        const down = element("button", "button button-md", "\u2193");
         up.type = down.type = "button";
+        up.dataset.arrow = "up";
+        down.dataset.arrow = "down";
         up.setAttribute("aria-label", "Move " + rowLabel(row) + " up in " + spec.name);
         down.setAttribute("aria-label", "Move " + rowLabel(row) + " down in " + spec.name);
         up.title = up.getAttribute("aria-label");
@@ -7527,39 +7721,9 @@ if (ownerMode) {
           button.style.opacity = button.disabled ? ".35" : "1";
           button.style.cursor = button.disabled ? "default" : "pointer";
         }
-        const move = target => {
-          orderTouched = true;
-          const from = sectionOrders[spec.key].indexOf(row.id);
-          if (from < 0 || target < 0 || target >= rows.length) return;
-          sectionOrders[spec.key].splice(from, 1);
-          sectionOrders[spec.key].splice(target, 0, row.id);
-          if (spec.key !== "all") {
-            const neighbour = rows[target];
-            const at = neighbour ? sectionOrders.all.indexOf(neighbour.id) : -1;
-            if (at >= 0 && !placedInAll.has(row.id)) {
-              const here = sectionOrders.all.indexOf(row.id);
-              if (here >= 0) sectionOrders.all.splice(here, 1);
-              const landing = sectionOrders.all.indexOf(neighbour.id);
-              sectionOrders.all.splice(target < from ? landing : landing + 1, 0, row.id);
-              placedInAll.add(row.id);
-            }
-          }
-          if (orderStatus) delete orderStatus.dataset.announced;
-          renderSectionOrders();
-          if (orderStatus) {
-            orderStatus.dataset.announced = "1";
-            orderStatus.textContent = rowLabel(row) + " moved to position " + (target + 1) + " of " + rows.length + " in " + spec.name + ".";
-          }
-          const fresh = find(spec.list).querySelectorAll(".selected-work-row")[target];
-          const buttons = fresh ? fresh.querySelectorAll("button") : [];
-          const same = target < from ? buttons[0] : buttons[1];
-          const other = target < from ? buttons[1] : buttons[0];
-          const focusTarget = same && !same.disabled ? same : (other && !other.disabled ? other : null);
-          if (focusTarget) focusTarget.focus();
-        };
-        up.addEventListener("click", () => move(index - 1));
-        down.addEventListener("click", () => move(index + 1));
-        const parts = [position, label, where, up, down];
+        up.addEventListener("click", () => applySectionMove(spec, row.id, index - 1, {focus: true}));
+        down.addEventListener("click", () => applySectionMove(spec, row.id, index + 1, {focus: true}));
+        const parts = [position, grip, thumb, label, where, up, down];
         if (spec.removable) {
           const remove = element("button", "button text-link button-md", "Remove");
           remove.type = "button";
@@ -7570,10 +7734,7 @@ if (ownerMode) {
             if (row.box.featuredState) row.box.featuredState.textContent = "Not selected";
             if (orderStatus) delete orderStatus.dataset.announced;
             renderSectionOrders();
-            if (orderStatus) {
-              orderStatus.dataset.announced = "1";
-              orderStatus.textContent = rowLabel(row) + " removed from Featured work.";
-            }
+            announceOrder(rowLabel(row) + " removed from Featured work.");
           });
           parts.push(remove);
         } else {
@@ -7587,6 +7748,22 @@ if (ownerMode) {
       orderStatus.textContent = sectionOrders.featured.length + " in Featured work, " + sectionOrders.all.length + " in All projects.";
     }
   }
+
+  document.addEventListener("input", event => {
+    const target = event.target;
+    if (!target || target.name !== "title") return;
+    const row = editorProjects.find(item => item.title === target);
+    if (!row) return;
+    for (const node of document.querySelectorAll('.selected-work-row[data-row-id="' + row.id + '"] .selected-work-title')) {
+      node.textContent = rowLabel(row);
+    }
+  });
+
+  document.addEventListener("change", event => {
+    const target = event.target;
+    if (!target || target.name !== "title") return;
+    renderSectionOrders();
+  });
 
   function syncSelectedWork(projects) {
     seedOrders();
@@ -7737,6 +7914,137 @@ if (ownerMode) {
     data.projects.forEach(addProject);
   }
   fillEditor(portfolio);
+
+  const quickEditKeys = [
+    ["name", "Site name", "text"],
+    ["role", "Professional title", "text"],
+    ["region", "Service region", "text"],
+    ["email", "Email", "email"],
+    ["whatsapp", "WhatsApp number", "tel"],
+    ["linkedin", "LinkedIn URL", "url"]
+  ];
+
+  const quickEdit = (() => {
+    const panel = element("fieldset", "quick-edit");
+    panel.id = "editor-section-quick";
+    const legend = element("legend", "heading-6");
+    legend.append(element("span", "editor-step", "2"), document.createTextNode(" Quick edits"));
+    panel.append(legend);
+    panel.append(element("p", "body-6", "The name, contact details and logo the public page shows. These write the same values as the sections below: change one and the other follows. Save & publish is what sends them live."));
+    const stack = element("div", "stack");
+    const quickInputs = new Map();
+    for (const [key, labelText, type] of quickEditKeys) {
+      const label = element("label", "body-3", labelText);
+      const input = element("input", "body-3");
+      input.type = type;
+      input.name = "quick-" + key;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      label.append(input);
+      stack.append(label);
+      quickInputs.set(key, input);
+      const push = () => {
+        const target = form.elements.namedItem(key);
+        if (!target || target.value === input.value) return;
+        target.value = input.value;
+        target.dispatchEvent(new Event("input", {bubbles: true}));
+        target.dispatchEvent(new Event("change", {bubbles: true}));
+      };
+      input.addEventListener("input", push);
+      input.addEventListener("change", push);
+    }
+    const logoRow = element("div", "quick-edit-logo");
+    logoRow.style.cssText = "display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;";
+    const logoLabelText = element("span", "body-3", "Logo");
+    const logoPreview = element("span", "quick-edit-logo-preview");
+    logoPreview.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:40px;padding:0 8px;border:1px solid var(--line, rgba(0,0,0,.14));border-radius:4px;background:var(--paper, #fff);";
+    const logoImg = element("img");
+    logoImg.alt = "";
+    logoImg.style.cssText = "max-height:32px;max-width:160px;display:block;";
+    const logoEmpty = element("span", "body-6", "No logo");
+    logoEmpty.style.opacity = ".6";
+    logoPreview.append(logoImg, logoEmpty);
+    const logoInput = element("input");
+    logoInput.type = "file";
+    logoInput.id = "quick-logo-file";
+    logoInput.accept = headerLogoTypes.join(",");
+    logoInput.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;";
+    const logoPick = element("label", "button button-md", "Choose logo image");
+    logoPick.htmlFor = "quick-logo-file";
+    logoPick.style.cursor = "pointer";
+    const logoRemove = element("button", "button text-link button-md", "Remove logo");
+    logoRemove.type = "button";
+    logoRow.append(logoLabelText, logoPreview, logoPick, logoInput, logoRemove);
+    stack.append(logoRow);
+    panel.append(stack);
+
+    function syncQuick() {
+      for (const [key, input] of quickInputs) {
+        const target = form.elements.namedItem(key);
+        if (!target) continue;
+        if (document.activeElement === input) continue;
+        if (input.value !== target.value) input.value = target.value;
+      }
+    }
+    function syncLogo() {
+      const value = headerLogoFile ? headerLogoFile.value : "";
+      const showing = Boolean(value) || Boolean(logoImg.getAttribute("src"));
+      if (value) logoImg.src = value;
+      else if (!logoImg.dataset.pending) logoImg.removeAttribute("src");
+      logoImg.hidden = !showing;
+      logoEmpty.hidden = showing;
+      logoRemove.hidden = !showing;
+    }
+    logoInput.addEventListener("change", () => {
+      const file = logoInput.files && logoInput.files[0];
+      if (!file || !headerLogoFile) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      headerLogoFile.input.files = transfer.files;
+      headerLogoFile.input.dispatchEvent(new Event("change", {bubbles: true}));
+      const reader = new FileReader();
+      reader.onload = () => {
+        logoImg.dataset.pending = "1";
+        logoImg.src = String(reader.result);
+        logoImg.hidden = false;
+        logoEmpty.hidden = true;
+        logoRemove.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+    logoRemove.addEventListener("click", () => {
+      if (!headerLogoFile) return;
+      headerLogoFile.value = "";
+      headerLogoFile.input.value = "";
+      logoInput.value = "";
+      delete logoImg.dataset.pending;
+      logoImg.removeAttribute("src");
+      logoImg.hidden = true;
+      logoEmpty.hidden = false;
+      logoRemove.hidden = true;
+      headerLogoFile.input.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+    document.addEventListener("input", event => {
+      const target = event.target;
+      if (!target || typeof target.name !== "string" || target.name.startsWith("quick-")) return;
+      if (quickEditKeys.some(([key]) => form.elements.namedItem(key) === target)) syncQuick();
+    });
+
+    const formEl = find("#editor-form");
+    if (formEl) formEl.prepend(panel);
+    const contents = find(".editor-contents ol");
+    if (contents) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "#editor-section-quick";
+      link.textContent = "Quick edits";
+      item.append(link);
+      contents.prepend(item);
+    }
+    syncQuick();
+    syncLogo();
+    return {syncQuick, syncLogo, panel};
+  })();
   find("#add-project").onclick = () => addProject().focus();
 
   function importedPortfolio(html) {
