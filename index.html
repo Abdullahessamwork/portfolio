@@ -4475,7 +4475,7 @@ function makeWorkFilterChips(items, rerender) {
     button.dataset.filter = chip.id;
     button.setAttribute("aria-pressed", String(workFilterState.id === chip.id));
     button.append(document.createTextNode(chip.name));
-    button.append(element("span", "work-filter-count", String(counts[chip.id] || 0)));
+    if (chip.id !== "all") button.append(element("span", "work-filter-count", String(counts[chip.id] || 0)));
     button.addEventListener("click", () => {
       workFilterState.id = chip.id;
       rerender(chip.id);
@@ -4503,7 +4503,7 @@ function renderWorkGallery(projects) {
     if (fresh) fresh.focus();
   };
   const sections = [];
-  if (filterId === "all" && selected.length) {
+  if (selected.length) {
     sections.push(makeWorkCategory("Featured work", selected, 0, {selected:true}));
   }
   const listItems = filterId === "all"
